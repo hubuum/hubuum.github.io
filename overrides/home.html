@@ -101,7 +101,7 @@
   </span>
 {%- endmacro %}
 {% macro history_switch(label) -%}
-  {# Separate form owners keep the two radio groups independently keyboard accessible. #}
+  {# Separate form owners keep the radio groups independently keyboard accessible. #}
   <form class="segments" role="radiogroup" aria-label="{{ label }}">
     <label><input type="radio" name="period" value="past">Last year</label>
     <label><input type="radio" name="period" value="now" checked>Today</label>
@@ -131,26 +131,37 @@
 {% set server_guide = 'https://hubuum.github.io/hubuum/v0.0.25/getting-started/' %}
 {% set browser_guide = 'https://hubuum.github.io/hubuum-frontend/v0.0.26/user-guide/' %}
 <!doctype html>
-<html lang="en">
+<html lang="en" data-design="fjord">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ page.meta.title }}</title>
   <meta name="description" content="{{ config.site_description }}">
-  <meta name="theme-color" content="#211419">
+  <meta name="theme-color" content="#f8f3e4">
   <link rel="canonical" href="{{ config.site_url }}">
   <meta property="og:type" content="website">
   <meta property="og:title" content="{{ page.meta.title }}">
   <meta property="og:description" content="{{ config.site_description }}">
   <meta property="og:url" content="{{ config.site_url }}">
   <link rel="icon" href="{{ 'assets/landing/favicon-orbit.svg' | url }}" type="image/svg+xml">
-  <link rel="stylesheet" href="https://hubuum.github.io/assets/stylesheets/hubuum.css">
-  <link rel="stylesheet" href="{{ 'assets/landing/landing.css' | url }}?v=sources">
-  <script src="{{ 'assets/landing/landing.js' | url }}?v=sources" defer></script>
+  <link rel="stylesheet" href="{{ 'assets/stylesheets/hubuum.css' | url }}">
+  <link rel="stylesheet" href="{{ 'assets/landing/landing.css' | url }}?v=study3">
+  <link rel="stylesheet" href="{{ 'assets/studies/studies.css' | url }}?v=study3">
+  <script src="{{ 'assets/studies/compare.js' | url }}?v=study3"></script>
+  <script src="{{ 'assets/landing/landing.js' | url }}?v=study3" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header night">
+  <aside class="comparison" aria-label="Compare homepage designs" hidden>
+    <span class="review-label">Design studies</span>
+    <div class="directions">
+      {% for slug in ['fjord','transit','signal'] %}
+        <a href="?design={{ slug }}" data-design-choice="{{ slug }}">{{ slug | capitalize }}</a>
+      {% endfor %}
+    </div>
+    <button type="button" aria-expanded="true" aria-label="Hide design controls">×</button>
+  </aside>
+  <header class="site-header">
     <div class="container header-inner">
       {{ brand() }}
       <nav aria-label="Main navigation">
@@ -164,19 +175,37 @@
     </div>
   </header>
   <main id="main">
-    <section class="hero night" id="idea" aria-labelledby="headline">
-      <div class="container intro">
-        <p class="eyebrow">Open source &nbsp;·&nbsp; Self-hosted</p>
-        <h1 id="headline">Your inventory, <em>connected.</em></h1>
-        <p>Hubuum is an inventory and configuration database. You define the records, from servers to support contracts, and how they connect.</p>
+    {% include "studies.html" %}
+    <section id="inventory" aria-labelledby="question">
+      <div class="snapshot">
+        <div class="container">
+          <div class="ticker">
+            <span class="eyebrow"><span aria-hidden="true">↳</span> Atlas inventory</span>
+            <p aria-live="polite" aria-atomic="true">
+              {% for key, now, past in [
+                ('service', 'Atlas runs on web-01 in Oslo and web-02 in Bergen.', 'Atlas ran on one server, web-01 in Oslo.'),
+                ('server', 'The Oslo server hosts Atlas on 8 cores with 32 GiB of memory.', 'The Oslo server hosted the only deployment of Atlas.'),
+                ('secondary', 'Atlas now runs on web-02 in Bergen as well as web-01 in Oslo.', ''),
+                ('contract', 'Liv Berg manages C-204, the contract with Fjord IT.', 'Liv Berg managed C-171, the contract with Nord IT.'),
+                ('oslo', 'Oslo is home to web-01, one of two servers running Atlas.', 'Oslo hosted the only server running Atlas.'),
+                ('bergen', 'Atlas expanded to Bergen with the addition of web-02.', 'Bergen was in the inventory before it had a server.'),
+                ('vendor', 'Fjord IT supports Atlas under contract C-204.', 'Nord IT supported Atlas under contract C-171.'),
+                ('person', 'Liv Berg manages the contract with Fjord IT.', 'Liv Berg managed the contract with Nord IT.')
+              ] %}
+                <span data-record="{{ key }}" {% if key != 'service' %}hidden{% endif %}>{{ by_period(now, past) }}</span>
+              {% endfor %}
+            </p>
+          </div>
+          <div class="controls">{{ history_switch('Inventory history') }}</div>
+        </div>
       </div>
-      <section id="inventory" aria-labelledby="question">
+      <div class="hero night">
         <div class="container example">
           <div class="example-heading">
             <div>
               <p class="eyebrow">Example inventory<span class="hint"> · Select <span data-view="objects">an object</span><span data-view="classes" hidden>a class</span></span></p>
               <h2 id="question">
-                <span data-view="objects">{{ by_period('Where does Atlas run, and who supports it?', 'Where did Atlas run, and who supported it?') }}</span>
+                <span data-view="objects">{{ by_period('Eight objects in six classes.', 'Seven objects in six classes.') }}</span>
                 <span data-view="classes" hidden>Classes define how objects can connect.</span>
               </h2>
             </div>
@@ -185,7 +214,6 @@
                 <label><input type="radio" name="view" value="objects" aria-controls="objects" checked>Objects</label>
                 <label><input type="radio" name="view" value="classes" aria-controls="classes">Classes</label>
               </div>
-              {{ history_switch('Example history') }}
             </div>
           </div>
           <div class="path" id="objects" data-view="objects" role="radiogroup" aria-label="Select an inventory object">
@@ -278,15 +306,15 @@
             {% endfor %}
           </div>
         </div>
-      </section>
+      </div>
     </section>
 
     <section class="chapter" id="connections">
       <div class="container split">
         <div>
           <p class="eyebrow">Relationships · {{ by_period('Today', 'Last year') }}</p>
-          <h2>Every record is part of <em>a bigger picture.</em></h2>
-          <p>Hubuum brings the relationships of a configuration management database (CMDB) to any inventory. Follow a service to the servers it runs on, the contract that covers it and the person who manages that contract.</p>
+          <h2>Who do you call <em>when Atlas goes down?</em></h2>
+          <p>Follow a server to the service it hosts, then find the support contract and the person who manages it. Hubuum brings the relationships of a configuration management database (CMDB) to any inventory.</p>
           <div class="questions">
             <details name="question" data-focus="service" data-route="oslo server service secondary bergen" data-past-route="oslo server service" open>
               <summary>{{ by_period('Where does Atlas run?', 'Where did Atlas run?') }}</summary>
@@ -316,13 +344,23 @@
         <figure>
           <div class="controls map-controls">{{ history_switch('Map history') }}</div>
           <div class="harbour" id="harbour" role="group" aria-label="Explore connected records">
-            <img src="{{ 'assets/landing/harbour.svg' | url }}" width="1000" height="800" loading="lazy" alt="An illustrated Oslo waterfront with offices, a server building and a support contract.">
+            <img class="only-fjord" src="{{ 'assets/landing/harbour.svg' | url }}" width="1000" height="800" loading="lazy" alt="An illustrated Oslo waterfront with offices, a server building and a support contract.">
             <svg viewBox="0 0 1000 800" aria-hidden="true">
+              {# Bend schematic routes around the labels, keeping the same endpoints. #}
+              {% set bends = {
+                "server service": "633,61 754,182",
+                "secondary service": "633,302 753,182",
+                "service contract": "852,356 692,516",
+                "contract vendor": "580,602 694,716",
+                "contract person": "420,516 334,602"
+              } %}
               {% for source, target in edges %}
-                {% set points = (records[source].point | join(',')) ~ ' ' ~ (records[target].point | join(',')) %}
+                {% set start = records[source].point | join(',') %}
+                {% set end = records[target].point | join(',') %}
                 <g data-edge="{{ source }} {{ target }}" {{ availability(source if records[source].since else target) }}>
-                  <polyline class="underlay" points="{{ points }}"/>
-                  <polyline class="route" points="{{ points }}"/>
+                  <polyline class="underlay only-fjord" points="{{ start }} {{ end }}"/>
+                  <polyline class="route only-fjord" points="{{ start }} {{ end }}"/>
+                  <polyline class="route schematic" points="{{ start }} {{ bends[source ~ ' ' ~ target] or '' }} {{ end }}"/>
                 </g>
               {% endfor %}
             </svg>
@@ -344,7 +382,7 @@
       <div class="container split" id="authority">
         <div>
           <p class="eyebrow">Data model</p>
-          <h2>Keep your sources of truth. <em>Connect their data.</em></h2>
+          <h2>Different sources. <em>One inventory.</em></h2>
           <p>Manage the Atlas service in Hubuum. Your integrations can bring in servers, locations and people from the systems where you maintain them.</p>
           <p>Choose JSON Schema validation or free-form JSON for each <strong>class</strong>, regardless of the source. Both servers follow the same schema. Location <strong>objects</strong> can have different fields, so Bergen can include capacity notes that Oslo leaves out.</p>
           <p>You can also <a href="{{ browser_guide }}#discover-fields-and-suggest-schemas">review a suggested schema</a> based on the fields in your records.</p>
@@ -441,7 +479,7 @@
       <div class="container split">
         <div>
           <p class="eyebrow">Ecosystem</p>
-          <h2>One inventory. <em>One API.</em></h2>
+          <h2>Pick your tools. <em>Use one API.</em></h2>
           <p>Host Hubuum on your own infrastructure. Browse records in the web interface, search from the terminal or write an integration. All use the same API.</p>
           <p>Organise records into collections and grant access to people and service accounts through groups.</p>
           <a class="more" href="{{ 'get-started/' | url }}">All getting started guides <span aria-hidden="true">↗</span></a>
@@ -470,7 +508,20 @@
             <a class="more" href="{{ server_guide }}first-server/">Run your first server <span aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <img src="{{ 'assets/landing/orbit.svg' | url }}" loading="lazy" alt="">
+        <svg class="emblem" viewBox="0 0 650 440" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round">
+          <g stroke-width="4">
+            {% for offset in range(0, 120, 12) %}
+              <path opacity="{{ (120 - offset) / 120 }}" transform="translate(0 {{ offset }})" d="M0 282H116L181 217H460L525 152H660"/>
+            {% endfor %}
+          </g>
+          <circle cx="320" cy="220" r="188" fill="var(--orbit-night)" stroke-width="2"/>
+          <circle cx="320" cy="220" r="176" stroke-width="2" stroke-dasharray="2 8"/>
+          <g transform="translate(320 248) scale(5)" stroke-width="1.4">
+            <path fill="currentColor" d="M-14-10 0-18 14-10 0-2Z"/>
+            <path d="M-14-10 0-18 14-10 14 7 0 15-14 7Z M0-2V15 M0-18V-27 M14 7 23 12 M-14 7-23 12"/>
+            <circle cx="0" cy="-30" r="3"/><circle cx="26" cy="14" r="3"/><circle cx="-26" cy="14" r="3"/>
+          </g>
+        </svg>
       </div>
     </section>
   </main>

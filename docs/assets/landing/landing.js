@@ -40,7 +40,7 @@ function highlightLinks(key, question) {
   }
 
   // Read the label for the active period, including past contract and vendor names.
-  const name = id => pins.find(pin => pin.dataset.pin === id).querySelector('.pin-name').innerText;
+  const name = id => document.querySelector(`.harbour [data-pin="${id}"] .pin-name`).innerText;
   const links = list.format(neighbours.map(name).sort());
   document.querySelector('#connections figcaption').textContent = links
     ? `${name(key)} ${past ? 'linked' : 'links'} directly to ${links}.`
