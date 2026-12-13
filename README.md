@@ -12,8 +12,9 @@ versioned documentation. It shares the theme and publishing tools from
 
 This branch explores the same fictional inventory in four designs. Start with
 the whole graph, select an object to inspect its fields and follow its links,
-or use **Find an object** to browse by class. The design bar preserves the
-selection. Append `&clean=1` to a preview URL to hide the bar.
+or use **Find an object** to browse by class. Orbit opens without the design
+bar. Use `/?design=orbit&compare=1` to compare designs without losing your
+selection. Append `&clean=1` to any preview URL to hide the bar.
 
 | Preview path | Concept |
 | --- | --- |
@@ -33,11 +34,16 @@ If a selected server disappears, the example returns to Atlas.
 
 ### Trying an event
 
-1. Choose **Simulate event** on the overview or select a record first.
-2. Change a field, pick a recipient and choose the related data to attach.
-3. Edit the webhook message and the next step. **Run simulation** renders
-   the draft. Select a source beside the draft to highlight its contributions.
-4. Switch years, try an unmatched subscription or simulate a retry.
+1. Press **Play event** to follow a service change across the graph. Choose a
+   contract extension or a server upgrade from the menu for another route.
+2. Select any object to open its details over the graph. Compare dates, follow
+   a direct link or play one of two changes specific to that object.
+3. The pulse follows the links while the draft collects fields and a recipient.
+   Switch dates to play against the other snapshot. Reduced motion shows the
+   completed draft immediately.
+4. Choose **Edit example** to inspect or change the templates, recipient and
+   attached fields. **Run simulation** renders the draft and delivery steps.
+   Select a source beside the draft to highlight its contributions.
 
 The simulator runs without network requests or persistent changes. It models
 a [Hubuum webhook](https://github.com/hubuum/hubuum/blob/v0.0.25/docs/events.md)

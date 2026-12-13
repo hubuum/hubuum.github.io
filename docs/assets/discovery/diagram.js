@@ -10,6 +10,8 @@ const points = {
 const symbols = {
   search: '<circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/>',
   play: '<path d="M6 4v16l13-8Z" fill="currentColor"/>',
+  pause: '<path d="M6 4h3v16H6zM15 4h3v16h-3z" fill="currentColor"/>',
+  replay: '<path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/>',
   bolt: '<path d="M14 2 4 14h7l-1 8 10-13h-7Z"/>',
   hook: '<circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><circle cx="12" cy="6" r="3.5"/><path d="m6 17 5-8m1-3 5 8m1 3H9"/>',
   links: '<path d="m10 13 4-4m-5 1-4 4a4 4 0 1 0 5 6l4-4m0-2 5-5a4 4 0 1 0-6-5l-4 4"/>',
@@ -42,10 +44,11 @@ export function drawDiagram(chart) {
       const [u, v] = points[b].slice(offset).map(n => 10 * n);
       const bow = theme === 'switchboard' ? 85 : theme === 'notes' ? 0 : 32;
       const d = 'M' + x + ' ' + y + ' Q' + ((x + u) / 2) + ' ' + ((y + v) / 2 + bow) + ' ' + u + ' ' + v;
-      return '<g class="' + active + '" data-tone="' + tone + '"><path class="bed" d="' + d +
+      return '<g class="' + active + '" data-edge="' + a + '-' + b + '" data-tone="' + tone + '"><path class="bed" d="' + d +
         '"/><path class="route" d="' + d + '"/><path class="pulse" d="' + d + '"/></g>';
     }).join('');
     portrait = vertical;
+    chart.dispatchEvent(new Event('connected'));
   }
   new ResizeObserver(() => {
     if (portrait !== (chart.clientWidth < 640)) connect();

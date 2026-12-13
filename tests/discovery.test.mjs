@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { buildExample, examplesFor } from '../docs/assets/discovery/examples.js';
 import { inventory, counts, pathsFrom, trailAt, fields, recipients } from '../docs/assets/discovery/inventory.js';
 import { exampleEvent, delivery, renderMessage, defaultMessage, suggestedStep, compileExport } from '../docs/assets/discovery/events.js';
 
@@ -83,4 +84,59 @@ test('an unmatched subscription stops before delivery and retries use the same e
   assert.deepEqual(delivery(event,'created','retry'), []);
   assert.deepEqual(delivery(event,'updated','ok'), [200]);
   assert.deepEqual(delivery(event,'any','retry'), [503,200]);
+});
+
+test('every object offers two distinct, playable examples using only its own snapshot', () => {
+  for (const period of ['now','past']) {
+    const records = inventory(period);
+    const original = structuredClone(records);
+    for (const record of Object.values(records)) {
+      const choices = examplesFor(record);
+      assert.equal(choices.length, 2);
+      assert.notEqual(choices[0].change, choices[1].change);
+      for (const choice of choices) {
+        const { stops, to, message, instruction, context, change } = buildExample(records, choice);
+        const [start] = stops;
+        assert.equal(start.key, record.key);
+        assert.ok(start.text.includes(record.name) && start.text.includes(change));
+        assert.ok(start.text.includes(String(record.data[start.field])));
+        if (!record.links.length) {
+          assert.equal(record.key, 'bergen');
+          assert.equal(stops.length, 1);
+          assert.equal(to, null);
+          continue;
+        }
+        assert.ok(recipients.includes(to));
+        assert.equal(stops.at(-1).key, to);
+        assert.ok(stops.length >= 3);
+        for (let i = 1; i < stops.length; i++) {
+          const {key,field,value,text} = stops[i];
+          const prior = records[stops[i-1].key];
+          assert.ok(prior.links.some(link => link.key === key), prior.name + ' → ' + key);
+          assert.equal(value, records[key].data[field]);
+          if (key !== to) assert.ok(text.includes(value));
+        }
+        const event = exampleEvent(record, 'updated', change);
+        assert.equal(renderMessage(message, event, 'Slack').payload.text, start.text);
+        const output = compileExport(instruction, records, record.key, event, context, to, fields);
+        assert.equal(output.parts.map(p => p.value).join(''), stops.slice(1, -1).map(s => s.text).join(' '));
+      }
+    }
+    assert.deepEqual(records, original);
+  }
+});
+
+test('one Atlas event picks up different coverage and addresses across years', () => {
+  for (const [date, contract, coverage, channel] of [
+    ['now', 'C-204', '24 hours', '#platform'],
+    ['past', 'C-171', 'Business hours', '#core-it']
+  ]) {
+    const records = inventory(date);
+    const { stops } = buildExample(records, examplesFor(records.atlas)[0]);
+    assert.deepEqual(stops.map(s => s.key), ['atlas', 'agreement', 'liv', 'platform']);
+    assert.ok(stops[1].text.includes(contract));
+    assert.equal(stops[1].value, coverage);
+    assert.equal(stops[2].value, records.liv.data.email);
+    assert.equal(stops[3].value, channel);
+  }
 });

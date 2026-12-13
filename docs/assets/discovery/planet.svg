@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
  <defs>
   <radialGradient id="body" cx=".22" cy=".17" r=".89">
-   <stop stop-color="#f3ffb9"/><stop offset=".33" stop-color="#bcff73"/><stop offset=".75" stop-color="#34e4ac"/><stop offset="1" stop-color="#17686a"/>
+   <stop stop-color="#f5ffec"/><stop offset=".33" stop-color="#8ef9ff"/><stop offset=".75" stop-color="#619df9"/><stop offset="1" stop-color="#6542cb"/>
   </radialGradient>
   <clipPath id="disk"><circle cx="100" cy="100" r="69"/></clipPath>
-  <pattern id="lat" patternUnits="userSpaceOnUse" width="4" height="4"><path d="M0 0h4" stroke="#002c2c" stroke-width="1.6"/></pattern>
+  <pattern id="lat" patternUnits="userSpaceOnUse" width="4" height="4"><path d="M0 0h4" stroke="#130a5c" stroke-width="1.6"/></pattern>
  </defs>
  <g transform="rotate(-23 100 100)">
-  <ellipse cx="100" cy="100" rx="106" ry="28" stroke="#c7ff95" stroke-width="2"/>
-  <circle cx="100" cy="100" r="69" fill="url(#body)" stroke="#dbffb4" stroke-width="2"/>
-  <g clip-path="url(#disk)" stroke="#103d35" stroke-width=".9" opacity=".82">
+  <ellipse cx="100" cy="100" rx="106" ry="28" stroke="#ecbfff" stroke-width="2"/>
+  <circle cx="100" cy="100" r="69" fill="url(#body)" stroke="#ceefff" stroke-width="2"/>
+  <g clip-path="url(#disk)" stroke="#142d75" stroke-width=".9" opacity=".82">
    <ellipse cx="100" cy="100" rx="23" ry="69"/><ellipse cx="100" cy="100" rx="46" ry="69"/><ellipse cx="100" cy="100" rx="62" ry="69"/>
    <path d="M100 30V170M30 101Q100 128 170 101M30 81Q100 105 170 81M31 63Q100 86 169 63M35 46Q100 64 165 46M30 120Q100 146 170 120M30 140Q100 161 170 140M40 156Q100 173 160 156"/>
    <path d="M0 100Q77 132 150 36L167 14 182 165 95 185 18 151Z" stroke="none" fill="url(#lat)"/>
   </g>
   <path d="M-6 100a106 28 0 0 0 212 0" stroke="#fbffea" stroke-width="3"/>
-  <circle cx="42" cy="123" r="6" fill="#fffcd7" stroke="#103d35" stroke-width="2"/>
+  <circle cx="42" cy="123" r="6" fill="#fffcd7" stroke="#142d75" stroke-width="2"/>
  </g>
 </svg>

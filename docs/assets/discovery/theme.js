@@ -1,5 +1,5 @@
 (() => {
-  const colors = { orbit: '#071416', terrain: '#f9f3dd', switchboard: '#fbe434', notes: '#f7efdd' };
+  const colors = { orbit: '#080c1c', terrain: '#f9f3dd', switchboard: '#fbe434', notes: '#f7efdd' };
   function apply() {
     const requested = new URL(location.href).searchParams.get('design');
     const theme = Object.hasOwn(colors, requested) ? requested : 'orbit';
@@ -15,7 +15,8 @@
     const bar = document.querySelector('#studies');
     const nav = bar.querySelector('nav');
     const button = bar.querySelector('button');
-    bar.hidden = new URL(location.href).searchParams.get('clean') === '1';
+    const params = new URL(location.href).searchParams;
+    bar.hidden = params.get('clean') === '1' || (document.documentElement.dataset.theme === 'orbit' && !params.has('compare'));
     button.addEventListener('click', () => {
       nav.hidden = !nav.hidden;
       button.setAttribute('aria-expanded', String(!nav.hidden));

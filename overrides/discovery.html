@@ -13,12 +13,13 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{{ page.meta.title }}</title>
   <meta name="description" content="{{ config.site_description }}">
-  <meta name="theme-color" content="#071416">
+  <meta name="theme-color" content="#080c1c">
   <link rel="canonical" href="{{ config.site_url }}">
   <link rel="icon" href="{{ 'assets/landing/favicon-orbit.svg' | url }}" type="image/svg+xml">
-  <link rel="stylesheet" href="{{ (assets ~ 'discovery.css') | url }}?v=4">
-  <script src="{{ (assets ~ 'theme.js') | url }}"></script>
-  <script type="module" src="{{ (assets ~ 'explorer.js') | url }}?v=4"></script>
+  <link rel="stylesheet" href="{{ (assets ~ 'discovery.css') | url }}?v=7">
+  <link rel="stylesheet" href="{{ (assets ~ 'playback.css') | url }}?v=8">
+  <script src="{{ (assets ~ 'theme.js') | url }}?v=7"></script>
+  <script type="module" src="{{ (assets ~ 'explorer.js') | url }}?v=7"></script>
 </head>
 <body id="top">
   <a class="skip" href="#explore">Skip to the inventory</a>
@@ -41,7 +42,7 @@
       </a>
       <nav aria-label="Main">
         <a href="#explore" data-overview>Explore</a>
-        <button data-simulate>Events</button>
+        <a href="#automation">Events</a>
         <a href="#sources">Data sources</a>
         <a href="https://hubuum.github.io/hubuum/">Documentation ↗</a>
       </nav>
@@ -62,17 +63,18 @@
       <header class="toolbar">
         <div class="bar-start">
           <span class="kicker" id="sim-heading" hidden>Event simulator · Select a trigger object on the map</span>
-          <button class="plain" id="back" aria-label="Back" hidden><span aria-hidden="true">←</span> Back</button>
           <button id="browse" aria-label="Find an object" class="outline"><span data-icon="search"></span> <span id="browse-text">Find an object</span></button>
-          <span id="totals"></span>
-        </div>
-        <div class="bar-end">
           <fieldset class="period">
             <legend class="sr">Inventory date</legend>
             <label><input type="radio" name="year" value="past">Last year</label>
             <label><input type="radio" name="year" value="now" checked>Today</label>
           </fieldset>
-          <button class="primary" data-simulate id="try"><span data-icon="bolt"></span>Simulate event</button>
+        </div>
+        <div class="bar-end">
+          <div id="examples">
+            <select id="preset" aria-label="Example event"></select>
+            <button class="primary" id="try"><span data-icon="play"></span>Play event</button>
+          </div>
           <button class="outline" id="close-event" hidden>Exit simulation</button>
         </div>
       </header>
@@ -83,10 +85,24 @@
             <div class="sky" aria-hidden="true"></div>
             <svg class="wires" aria-hidden="true" preserveAspectRatio="none"></svg>
             <div id="nodes" role="group" aria-label="Inventory objects"></div>
+            <div id="traveller" hidden aria-hidden="true"></div>
+            <div id="pickup" hidden aria-hidden="true"></div>
+          </div>
+          <div id="draft" hidden>
+            <div class="draft-heading">
+              <span class="kicker">Simulated message</span>
+              <div id="address" aria-live="polite"></div>
+            </div>
+            <p id="assembled" role="status" aria-atomic="true"></p>
+            <div class="draft-controls">
+              <button class="plain" id="finish">Skip to end</button>
+              <button class="plain" id="customize" hidden>Edit example</button>
+              <button class="plain" aria-label="Close example" data-overview>×</button>
+            </div>
           </div>
           <div class="map-caption">
             <div id="trail" aria-label="Exploration path"></div>
-            <button class="plain reset" data-overview hidden>Full overview <span>↺</span></button>
+            <span id="totals"></span>
           </div>
           <div id="legend" hidden></div>
           <div id="brief-editor" hidden>
@@ -99,7 +115,18 @@
             <p class="small">These shortcuts use the selected objects. Inspect the full export template below.</p>
           </div>
         </div>
-        <aside class="inspector" id="record" aria-label="Object details" hidden></aside>
+        <dialog id="record" aria-labelledby="object-title">
+          <div class="label-line">
+            <button class="plain" id="back" aria-label="Back to previous object" hidden>← Back</button>
+            <fieldset class="period">
+              <legend class="sr">Object date</legend>
+              <label><input type="radio" name="object-year" value="past">Last year</label>
+              <label><input type="radio" name="object-year" value="now" checked>Today</label>
+            </fieldset>
+            <button class="plain" aria-label="Close object details" data-overview>×</button>
+          </div>
+          <div id="object-body"></div>
+        </dialog>
         <aside class="inspector" id="lab" aria-label="Event simulator" hidden>
           <div class="lab-title"><span class="kicker">Local simulation</span><span id="stamp"></span></div>
           <h2 tabindex="-1">From change to message</h2>
@@ -157,8 +184,9 @@
       <div>
         <p class="kicker">Events &amp; automation</p>
         <h2>Give a change <em>context.</em></h2>
-        <p>A service changes tier. Who needs to know? Start with a webhook. Your integration can request a related-object export to add the contract, the vendor’s contact and the team responsible.</p>
-        <button class="primary" id="example"><span data-icon="bolt"></span>Try the Atlas example</button>
+        <p>Atlas moves up to the Critical tier. A webhook carries the change to your integration. A template adds the support hours and contract manager’s email, then addresses the message to the team that owns Atlas.</p>
+        <button class="primary" id="example"><span data-icon="play"></span>Play the Atlas example</button>
+        <button class="plain" data-simulate>Build a custom event ↗</button>
       </div>
       <ol class="pipeline">
         <li><span data-icon="bolt"></span><div><b>Object updated</b><p>Hubuum records what changed in Atlas.</p></div></li>

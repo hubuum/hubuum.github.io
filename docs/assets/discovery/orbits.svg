@@ -1,21 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 530" fill="none">
  <defs>
   <radialGradient id="halo">
-   <stop stop-color="#489985" stop-opacity=".6"/><stop offset=".48" stop-color="#137063" stop-opacity=".28"/><stop offset="1" stop-color="#104945" stop-opacity="0"/>
+   <stop stop-color="#446bdb" stop-opacity=".6"/><stop offset=".48" stop-color="#443fc9" stop-opacity=".28"/><stop offset="1" stop-color="#4239ab" stop-opacity="0"/>
   </radialGradient>
-  <pattern id="stars" width="231" height="183" patternUnits="userSpaceOnUse" fill="#e2fff8">
-   <circle cx="8" cy="27" r="1"/><circle cx="128" cy="48" r=".8"/><circle cx="101" cy="147" r="1.4"/><circle cx="49" cy="126" r="1"/><circle cx="231" cy="87" r="1"/>
-   <path d="m180 111 .7 3.2 3.3.8-3.3.8-.7 3.2-.8-3.2-3.2-.8 3.2-.8Z"/>
-   <circle cx="75" cy="12" r=".6"/><circle cx="50" cy="95" r=".8"/><circle cx="68" cy="120" r=".5"/><circle cx="155" cy="90" r=".8"/><circle cx="210" cy="78" r="1"/>
-  </pattern>
-  <pattern id="ticks" width="12" height="23" patternUnits="userSpaceOnUse"><path d="M0 0V6" stroke="#7bdec2" stroke-width="2"/></pattern>
-  <path id="s" fill="#d6ffc3" d="M0-8 1 0 0 8-1 0ZM-8 0 0 1 8 0 0-1Z"/>
+  <path id="s" fill="#f9faff" d="M0-8 1 0 0 8-1 0ZM-8 0 0 1 8 0 0-1Z"/>
  </defs>
- <path fill="#091b20" d="M0 0h1440v530H0z"/>
  <ellipse fill="url(#halo)" cx="660" cy="260" rx="590" ry="400"/>
- <path fill="url(#stars)" opacity=".66" d="M0 0h1440v530H0z"/>
- <path fill="url(#stars)" transform="rotate(41 720 265) scale(.64)" opacity=".48" d="M-1000-1000h4500v4500h-4500z"/>
- <g transform="translate(662 260)" stroke="#75c1ab" opacity=".37">
+ <g transform="translate(662 260)" stroke="#a8c1ff" opacity=".35">
   <circle r="221" stroke-dasharray="1 5" stroke-width="11"/><circle r="213"/>
   <circle r="148" stroke-dasharray="1 8" stroke-width="2"/><circle r="156"/>
   <circle r="112" stroke-dasharray="1 7" stroke-width="5"/>
@@ -29,7 +20,6 @@
   <path d="M0-260V270M-660 0H775" stroke-dasharray="1 6"/>
   <path d="M0-244v42m0 406v40M-237 0h36m406 0h36"/>
  </g>
- <path fill="url(#ticks)" opacity=".62" d="M30 0h1380v10H30ZM30 529h1380v-8H30Z"/>
  <use href="#s" x="264" y="277"/><use href="#s" x="1260" y="326"/><use href="#s" x="816" y="322"/><use href="#s" x="180" y="189"/><use href="#s" x="1161" y="73"/><use href="#s" x="521" y="458"/>
- <g fill="#b2f8d7"><circle cx="874" cy="261" r="3"/><circle cx="370" cy="64" r="2"/><circle cx="1357" cy="292" r="3"/><circle cx="448" cy="262" r="3"/><circle cx="286" cy="424" r="3"/></g>
+ <g fill="#c3d7ff"><circle cx="874" cy="261" r="3"/><circle cx="370" cy="64" r="2"/><circle cx="1357" cy="292" r="3"/><circle cx="448" cy="262" r="3"/><circle cx="286" cy="424" r="3"/></g>
 </svg>

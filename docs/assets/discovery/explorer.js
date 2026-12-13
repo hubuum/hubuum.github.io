@@ -1,10 +1,15 @@
 import { inventory, counts, trailAt, pathsFrom, fields, recipients } from './inventory.js?v=3';
-import { icon, drawDiagram } from './diagram.js';
+import { icon, drawDiagram } from './diagram.js?v=7';
+import { examplesFor, buildExample } from './examples.js?v=7';
+import { createPlayer } from './player.js?v=7';
 import { compileExport, suggestedStep, exampleEvent, defaultMessage, variables, renderMessage, delivery } from './events.js?v=3';
 
 const $ = selector => document.querySelector(selector);
 const ui = $('#explore');
 const draw = drawDiagram($('.chart'));
+const player = createPlayer(ui);
+const record = $('#record');
+const preset = $('#preset');
 const all = () => Object.values(records);
 const fieldName = key => key.replaceAll('_', ' ');
 const selected = () => trail.at(-1);
@@ -16,9 +21,20 @@ const options = rows => rows.map(([key, text]) => '<option value="' + key + '">'
 const isLab = () => ui.dataset.view === 'event';
 let period = 'now', records = inventory(period), trail = [], guided = '', lastTrail = [];
 let paths, context, origin, eventState;
+let choices = [];
 for (const el of document.querySelectorAll('[data-icon]')) el.innerHTML = icon(el.dataset.icon);
 
+function presets(choice) {
+  choices = ['atlas', 'agreement', records.two ? 'two' : 'one'].map(key => examplesFor(records[key])[0]);
+  if (choice && !choices.some(c => c.origin === choice.origin && c.index === choice.index)) choices.push(choice);
+  preset.innerHTML = options(choices.map((c, i) => [i, records[c.origin].name + ' · ' + c.label]));
+  if (choice) preset.selectedIndex = choices.findIndex(c => c.origin === choice.origin && c.index === choice.index);
+}
+
 function updateInventory() {
+  const prior = choices[preset.selectedIndex];
+  const source = prior && (records[prior.origin] || records.one);
+  presets(source && examplesFor(source)[prior.index]);
   const tally = counts(records);
   $('#totals').textContent = tally.objects + ' objects · ' + tally.links + ' links · ' + tally.sources + ' sources';
   const sources = new Map();
@@ -32,12 +48,12 @@ function updateInventory() {
 }
 
 function setView(view) {
+  player.stop();
+  if (record.open && view !== 'record') record.close();
   ui.dataset.view = view;
-  $('#record').hidden = view !== 'record';
-  $('#back').hidden = view !== 'record';
-  $('.reset').hidden = view !== 'record';
-  $('#questions').hidden = view === 'event';
-  $('#try').hidden = view === 'event';
+  $('#questions').hidden = view === 'event' || view === 'playing';
+  $('.map-caption').hidden = view === 'playing';
+  $('#examples').hidden = view === 'event';
   $('#browse').hidden = view === 'event';
   $('#totals').hidden = view !== 'overview';
   for (const id of ['#lab', '#legend', '#close-event', '#result', '#brief-editor', '#sim-heading']) $(id).hidden = view !== 'event';
@@ -49,22 +65,40 @@ function recordPanel() {
   const info = key === 'contact' ? 'The vendor’s contact for renewal questions.' :
     key === 'platform' ? 'This group owns Atlas. Its team lead is ' + records.owner.name + '.' :
     key === 'atlas' ? (records.two ? 'Atlas runs in both Oslo and Bergen.' : 'Atlas ran in Oslo. Bergen had no server yet.') : '';
-  $('#record').innerHTML = '<div class="label-line"><span class="kicker">' + r.kind +
-    ' object</span><button class="plain" aria-label="Close object details" data-overview>×</button></div>' +
-    '<h2 tabindex="-1">' + r.name + '</h2>' +
+  $('#back').hidden = trail.length < 2;
+  $('#object-body').innerHTML = '<h2 id="object-title" tabindex="-1">' + icon(r.kind) + r.name +
+    '<span class="kicker">' + r.kind + '</span></h2>' +
     (info ? '<p class="small">' + info + '</p>' : '') +
     '<dl><div><dt>Source</dt><dd>' + r.source + '</dd></div>' +
     Object.entries(r.data).map(([field,value]) => '<div><dt>' + fieldName(field) + '</dt><dd>' + value + '</dd></div>').join('') +
-    '</dl><h3>Direct links <span>· ' + r.links.length + '</span></h3><div class="related">' +
+    '</dl><h3>Play an event</h3><div class="object-events">' +
+    examplesFor(r).map(({label,index}) => '<button class="outline" data-example="' + index + '">' +
+      icon('play') + label + '</button>').join('') +
+    '</div><h3>Direct links <span>· ' + r.links.length + '</span></h3><div class="related">' +
     (r.links.map(({key,verb}) => btn(key, '<span>' + verb + '</span><b>' + records[key].name + ' ↗</b>')).join('') ||
     '<p>No server in Bergen last year. Select Today to see the new link.</p>') + '</div>' +
-    '<button class="primary record-sim" data-simulate>Simulate event on ' + r.name + '</button>';
+    '<button class="plain" data-simulate>Build a custom event ↗</button>';
+  const node = $('.node[data-key="' + key + '"]');
+  const switchingDate = record.querySelector('.period:focus-within');
+  record.classList.toggle('on-left', node.offsetLeft > $('.chart').clientWidth * .5);
+  if (!record.open) {
+    node.focus({preventScroll:true});
+    record.showModal();
+  }
+  record.scrollTop = 0;
+  if (!switchingDate) $('#object-title').focus({preventScroll:true});
 }
+record.oncancel = e => { e.preventDefault(); reset(); };
+record.onclick = e => {
+  if (e.target !== record) return;
+  const box = record.getBoundingClientRect();
+  if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) reset();
+};
 
 function showTrail(path) {
   $('#trail').innerHTML = path.map((key,i) => {
     const verb = i && records[path[i - 1]].links.find(link => link.key === key)?.verb;
-    return (verb ? '<span>' + verb + ' →</span>' : '') + '<button data-step="' + i + '">' + records[key].name + '</button>';
+    return (verb ? '<span>' + verb + ' →</span>' : '') + '<b>' + records[key].name + '</b>';
   }).join('');
 }
 
@@ -72,7 +106,7 @@ function explore() {
   const key = selected();
   setView(key ? 'record' : 'overview');
   if (!key) {
-    $('#trail').innerHTML = icon('links') + '<span>Select an object to explore its connections.</span>';
+    $('#trail').innerHTML = icon('links') + '<span>Select an object to see its data, follow links or play an event.</span>';
     draw(records, [], {}, null, () => '');
     return;
   }
@@ -94,8 +128,7 @@ function openRecord(key, direct = false) {
   else if (records[selected()].links.some(link => link.key === key)) trail.push(key);
   else trail = [key];
   explore();
-  if (matchMedia('(max-width: 900px)').matches) jump($('.map-caption'));
-  else jump(ui);
+  if (direct) jump(ui);
 }
 
 function examplePath(kind) {
@@ -129,6 +162,7 @@ function search() {
     '<p>No matching objects ' + (period === 'past' ? 'last year.' : 'today.') + '</p>';
 }
 $('#browse').onclick = () => {
+  if (player.current) player.pause();
   $('#search').value = '';
   search();
   $('#catalog').showModal();
@@ -147,8 +181,9 @@ document.addEventListener('click', e => {
   const d = el.dataset;
   if ('overview' in d) {
     reset();
-    if (el.tagName === 'BUTTON') jump(ui);
+    if (el.tagName === 'BUTTON' && !el.closest('#record')) jump(ui);
   }
+  if ('example' in d) play(examplesFor(records[selected()])[Number(d.example)]);
   if ('simulate' in d) {
     if (isLab()) jump(ui);
     else startLab(selected() || 'atlas');
@@ -159,11 +194,6 @@ document.addEventListener('click', e => {
     if ($('#catalog').open) $('#catalog').close();
     if (direct && isLab()) reset();
     openRecord(d.open, direct);
-  }
-  if ('step' in d) {
-    guided = '';
-    trail = trail.slice(0, Number(d.step) + 1);
-    explore();
   }
   if (d.route) {
     examplePath(d.route);
@@ -178,9 +208,19 @@ for (const radio of years) {
     period = radio.value;
     for (const other of years) other.checked = other.value === period;
     records = inventory(period);
-    const removed = (isLab() ? origin : selected()) === 'two' && !records.two;
-    const last = isLab() ? origin : selected();
+    const playing = player.current;
+    const last = isLab() ? origin : playing?.origin || selected();
+    const removed = last === 'two' && !records.two;
     updateInventory();
+    if (playing && removed) {
+      reset();
+      notice('web-02 did not exist last year. Play the same change on web-01 or switch back to Today.');
+      return;
+    }
+    if (playing) {
+      play(examplesFor(records[last])[playing.index]);
+      return;
+    }
     if (isLab()) {
       lastTrail = trailAt(records, lastTrail);
       const replay = $('#result').classList.contains('ran');
@@ -192,12 +232,50 @@ for (const radio of years) {
       if (trail.length) trail = trailAt(records, trail);
       explore();
     }
+    if (record.open) {
+      if (removed) $('#object-body .small').textContent = 'web-02 did not exist last year. Atlas ran on web-01 in Oslo.';
+      return;
+    }
     const replaced = last && records[last] && prior[last].name !== records[last].name;
     notice(removed ? 'web-02 did not exist last year. Showing Atlas instead. Bergen is still in the inventory.' :
       replaced ? 'Showing the corresponding ' + records[last].kind.toLowerCase() + ' for this period, ' + records[last].name + '.' :
       period === 'past' ? 'Last year, Atlas ran in Oslo alone. Nord IT covered it under C-171.' : '');
   };
 }
+
+function play(choice) {
+  const example = buildExample(records, choice);
+  notice('');
+  trail = [];
+  guided = '';
+  setView('playing');
+  presets(choice);
+  draw(records, [example.stops.map(stop => stop.key)], {}, null, () => '');
+  player.start(example);
+  if (!document.activeElement.closest('.toolbar')) $('#try').focus({ preventScroll: true });
+  const {top, bottom} = ui.getBoundingClientRect();
+  if (top < 0 || bottom > innerHeight) jump(ui);
+}
+$('#try').onclick = () => player.toggle(() => play(choices[preset.selectedIndex]));
+preset.onchange = () => {
+  if (player.current) play(choices[preset.selectedIndex]);
+};
+$('#example').onclick = () => play(examplesFor(records.atlas)[0]);
+$('#customize').onclick = () => {
+  const example = player.current;
+  $('#action').value = 'updated';
+  $('#filter').value = 'any';
+  $('#destination').value = 'Slack';
+  $('#response').value = 'ok';
+  startLab(example.origin);
+  $('#recipient').value = example.to || '';
+  $('#value').value = example.change;
+  $('#message').value = example.message;
+  $('#next-step').value = example.instruction;
+  customStep = true;
+  context = example.context;
+  refresh();
+};
 
 // Event stage. The webhook is rendered before an example receiving integration
 // requests a separate related-object export. No transport or API client is used.
@@ -244,14 +322,6 @@ $('#close-event').onclick = () => {
   trail = lastTrail;
   explore();
   jump(ui);
-};
-$('#example').onclick = () => {
-  $('#action').value = 'updated';
-  $('#filter').value = 'any';
-  $('#destination').value = 'Slack';
-  $('#response').value = 'ok';
-  $('#recipient').value = 'platform';
-  startLab('atlas');
 };
 $('#origin').onchange = e => startLab(e.target.value, { scroll: false });
 $('#action').onchange = () => { setupTemplate(); refresh(); };
