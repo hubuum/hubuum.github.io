@@ -14,6 +14,31 @@ The production Orbit homepage is `overrides/home.html`, with its layout,
 progressive enhancements, and SVG illustrations in `docs/assets/landing/`.
 The original [design studies](design/README.md) remain outside the published site.
 
+The inventory cards and harbour map share the same records and relationships
+in the homepage template. The locations and servers are grouped by class, with
+each location opposite its server. Selecting a record in either view highlights
+its direct links on the map. Dashed lines show additional steps in the open
+question. The history switches above the cards and the map control the same
+point in time.
+
+The data model illustration groups objects by the source that maintains them.
+Selecting a source opens its most recently viewed object when available.
+The Fields view reads the same example JSON shown by the JSON switch.
+Following a related object updates the source, inventory and map together.
+
+The Objects view shows individual records and their links. The Classes view
+groups those records by type and shows the maximum number of links allowed
+on each side of a relationship. Selecting an example object in the class
+details opens it in the Objects view. The location and server limits match
+the Atlas dataset. The contract rules are illustrative, with at most one
+vendor and one manager per contract.
+
+The downloadable Atlas dataset includes web-01 in Oslo and web-02 in Bergen.
+The homepage adds fictional contracts, vendors, a manager and two points in
+time. Last year Atlas ran only on web-01. Bergen was already a location, but
+had no server. Today Atlas also runs on web-02 and has a new support contract.
+The example runs entirely in the browser.
+
 `docs/assets/stylesheets/hubuum.css` is the canonical theme for all six sites,
 including retained release editions. Each page loads the same unversioned URL:
 <https://hubuum.github.io/assets/stylesheets/hubuum.css>. Change the palette tokens
@@ -49,5 +74,6 @@ their latest release and provide their own version selectors.
 
 Update the tooling and reusable-workflow pins together after reviewing a build
 or publishing change; stylesheet-only changes do not need new tooling pins. Keep detailed API, deployment, language, and command reference in the
-repository that owns it. Links to product documentation use stable entry URLs,
-so this page does not need editing for every product release.
+repository that owns it. The ecosystem links use stable product entry URLs.
+Specific walkthroughs link to released editions so the instructions match
+the examples.
