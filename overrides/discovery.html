@@ -1,0 +1,189 @@
+{% set assets = 'assets/discovery/' %}
+{% set guide = 'https://hubuum.github.io/hubuum/v0.0.25/' %}
+{% set themes = [
+  ('orbit', 'Orbit', 'One inventory.', 'Every connection.', 'Connect systems, people and contracts across sources. Turn a change into a message with the details your team needs.'),
+  ('terrain', 'Terrain', 'Map the people', 'behind the systems.', 'Trace a server to its service, its support agreement and the right person to call.'),
+  ('switchboard', 'Switchboard', 'Trace the links.', 'Route the change.', 'See what connects to what. Try a change, then follow its webhook to a message for the right team.'),
+  ('notes', 'Field Notes', 'Every record', 'leaves a trail.', 'Start with a contract number. Follow the clues to a vendor, a contact and the services they support.')
+] %}
+<!doctype html>
+<html lang="en" data-theme="orbit">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ page.meta.title }}</title>
+  <meta name="description" content="{{ config.site_description }}">
+  <meta name="theme-color" content="#071416">
+  <link rel="canonical" href="{{ config.site_url }}">
+  <link rel="icon" href="{{ 'assets/landing/favicon-orbit.svg' | url }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ (assets ~ 'discovery.css') | url }}?v=4">
+  <script src="{{ (assets ~ 'theme.js') | url }}"></script>
+  <script type="module" src="{{ (assets ~ 'explorer.js') | url }}?v=4"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#explore">Skip to the inventory</a>
+  <aside id="studies" aria-label="Discovery concepts" hidden>
+    <span>Discovery studies</span>
+    <nav aria-label="Design">
+      {% for slug, label, first, last, copy in themes %}
+        <a data-theme-choice="{{ slug }}" href="?design={{ slug }}">{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <button type="button" aria-label="Hide design controls" aria-expanded="true">×</button>
+  </aside>
+  <header class="mast">
+    <div class="wrap">
+      <a class="brand" href="#top" aria-label="Hubuum home">
+        <svg viewBox="-32 -35 64 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round">
+          <path d="M-14-10 0-18 14-10 14 7 0 15-14 7Z M-14-10 0-2 14-10 M0-2V15 M0-18V-27 M14 7 23 12 M-14 7-23 12"/>
+          <circle cx="0" cy="-30" r="3"/><circle cx="26" cy="14" r="3"/><circle cx="-26" cy="14" r="3"/>
+        </svg>hubuum
+      </a>
+      <nav aria-label="Main">
+        <a href="#explore" data-overview>Explore</a>
+        <button data-simulate>Events</button>
+        <a href="#sources">Data sources</a>
+        <a href="https://hubuum.github.io/hubuum/">Documentation ↗</a>
+      </nav>
+      <a class="primary" href="{{ guide }}getting-started/first-server/">Run Hubuum <span>↗</span></a>
+    </div>
+  </header>
+  <main>
+    <div class="wrap intro">
+      <div>
+        <p class="kicker">Open source &nbsp; / &nbsp; Self-hosted</p>
+        <h1>{% for slug, label, first, last, copy in themes %}<span data-copy="{{ slug }}">{{ first }}<br><em>{{ last }}</em></span>{% endfor %}</h1>
+      </div>
+      <p>Hubuum is an inventory and configuration database. {% for slug, label, first, last, copy in themes %}<span data-copy="{{ slug }}">{{ copy }}</span>{% endfor %}</p>
+    </div>
+
+    <noscript><div class="wrap">Turn on JavaScript to explore the example inventory. <a href="{{ guide }}getting-started/example-dataset/">Read the Atlas guide ↗</a></div></noscript>
+    <section id="explore" class="wrap" aria-label="Interactive example inventory" data-view="overview" hidden>
+      <header class="toolbar">
+        <div class="bar-start">
+          <span class="kicker" id="sim-heading" hidden>Event simulator · Select a trigger object on the map</span>
+          <button class="plain" id="back" aria-label="Back" hidden><span aria-hidden="true">←</span> Back</button>
+          <button id="browse" aria-label="Find an object" class="outline"><span data-icon="search"></span> <span id="browse-text">Find an object</span></button>
+          <span id="totals"></span>
+        </div>
+        <div class="bar-end">
+          <fieldset class="period">
+            <legend class="sr">Inventory date</legend>
+            <label><input type="radio" name="year" value="past">Last year</label>
+            <label><input type="radio" name="year" value="now" checked>Today</label>
+          </fieldset>
+          <button class="primary" data-simulate id="try"><span data-icon="bolt"></span>Simulate event</button>
+          <button class="outline" id="close-event" hidden>Exit simulation</button>
+        </div>
+      </header>
+      <p class="notice" role="status" id="notice" hidden></p>
+      <div class="workspace">
+        <div class="map-column">
+          <div class="chart">
+            <div class="sky" aria-hidden="true"></div>
+            <svg class="wires" aria-hidden="true" preserveAspectRatio="none"></svg>
+            <div id="nodes" role="group" aria-label="Inventory objects"></div>
+          </div>
+          <div class="map-caption">
+            <div id="trail" aria-label="Exploration path"></div>
+            <button class="plain reset" data-overview hidden>Full overview <span>↺</span></button>
+          </div>
+          <div id="legend" hidden></div>
+          <div id="brief-editor" hidden>
+            <div class="label-line"><label for="next-step">Next step for the recipient</label><button class="plain" id="reset-step">Reset next step</button></div>
+            <textarea id="next-step" rows="3" maxlength="600" spellcheck="false"></textarea>
+            <div class="inserts">
+              <select aria-label="Related field" id="related-field"></select>
+              <button class="outline" id="insert-related">+ Insert field</button>
+            </div>
+            <p class="small">These shortcuts use the selected objects. Inspect the full export template below.</p>
+          </div>
+        </div>
+        <aside class="inspector" id="record" aria-label="Object details" hidden></aside>
+        <aside class="inspector" id="lab" aria-label="Event simulator" hidden>
+          <div class="lab-title"><span class="kicker">Local simulation</span><span id="stamp"></span></div>
+          <h2 tabindex="-1">From change to message</h2>
+          <p class="small">Try an example event. Nothing is sent or saved.</p>
+          <div class="row">
+            <label>Object<select id="origin"></select></label>
+            <label>Trigger<select id="action"><option value="updated">Object updated</option><option value="created">Object created</option></select></label>
+          </div>
+          <label id="change"><span></span><input id="value" maxlength="64" autocomplete="off"></label>
+          <div class="row">
+            <label>Notify via integration<select id="recipient"></select></label>
+            <label>Destination<select id="destination"><option>Slack</option><option>Discord</option><option>Mattermost</option></select></label>
+          </div>
+          <div class="label-line"><label for="message">Webhook message</label><button class="plain" id="restore">Reset template</button></div>
+          <textarea id="message" rows="3" spellcheck="false" maxlength="520"></textarea>
+          <div class="inserts"><select aria-label="Event field" id="field"></select><button class="outline" id="insert">+ Insert field</button></div>
+          <details id="settings">
+            <summary>Subscription &amp; delivery</summary>
+            <div class="row">
+              <label>Subscribed to<select id="filter"><option value="any">Both actions</option><option value="updated">Updates only</option><option value="created">Creations only</option></select></label>
+              <label>Test response<select id="response"><option value="ok">200 OK</option><option value="retry">503 then 200</option></select></label>
+            </div>
+          </details>
+          <div class="error" role="alert" id="error" hidden></div>
+          <button class="primary run" id="run"><span data-icon="play"></span>Run simulation</button>
+        </aside>
+      </div>
+      <div class="questions" id="questions">
+        <span class="kicker">Try a path</span>
+        <button data-route="contact">Who handles renewals? <span>↗</span></button>
+        <button data-route="team">Who owns Atlas? <span>↗</span></button>
+        <button data-route="sites">Where does Atlas run? <span>↗</span></button>
+      </div>
+      <section id="result" hidden aria-label="Simulation output">
+        <div class="result-heading">
+          <h3 id="output-year"></h3>
+          <fieldset class="period">
+            <legend class="sr">Response date</legend>
+            <label><input type="radio" name="response-year" value="past">Last year</label>
+            <label><input type="radio" name="response-year" value="now" checked>Today</label>
+          </fieldset>
+        </div>
+        <ol id="steps" aria-live="polite"></ol>
+        <div id="receipt"></div>
+        <div class="result-links"><button class="plain" id="edit">↑ Edit simulation</button><button class="plain" data-overview id="restart">Return to overview ↺</button></div>
+        <details id="raw"><summary>Inspect event, templates and payload</summary><div id="code"></div></details>
+      </section>
+    </section>
+    <dialog id="catalog" aria-labelledby="catalog-title">
+      <div class="label-line"><h2 id="catalog-title">Browse by class</h2><button class="plain" aria-label="Close object browser">×</button></div>
+      <input type="search" id="search" placeholder="Search records, fields or sources" aria-label="Search records, fields or sources" autofocus>
+      <div id="matches"></div>
+    </dialog>
+    <section class="story wrap" id="automation">
+      <div>
+        <p class="kicker">Events &amp; automation</p>
+        <h2>Give a change <em>context.</em></h2>
+        <p>A service changes tier. Who needs to know? Start with a webhook. Your integration can request a related-object export to add the contract, the vendor’s contact and the team responsible.</p>
+        <button class="primary" id="example"><span data-icon="bolt"></span>Try the Atlas example</button>
+      </div>
+      <ol class="pipeline">
+        <li><span data-icon="bolt"></span><div><b>Object updated</b><p>Hubuum records what changed in Atlas.</p></div></li>
+        <li><span data-icon="hook"></span><div><b>Webhook rendered</b><p>A matching subscription sends a message built from the event.</p></div></li>
+        <li><span data-icon="links"></span><div><b>Related data added</b><p>Your integration requests a templated export and prepares a team briefing.</p></div></li>
+      </ol>
+    </section>
+    <section class="sources" id="sources">
+      <div class="wrap">
+        <p class="kicker">The data model</p>
+        <h2>Different sources. <em>One inventory.</em></h2>
+        <p>Use integrations to bring in records from your existing tools. A class defines a type of record. Each object has its own JSON fields and links. Choose JSON Schema validation or free-form data for each class.</p>
+        <div id="systems"></div>
+        <p class="footnote">These fictional records extend the <a href="{{ guide }}getting-started/example-dataset/">Atlas example dataset ↗</a>. The history and delivery examples run in this browser.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <strong>hubuum</strong>
+    <a href="{{ guide }}events/">Events</a>
+    <a href="{{ guide }}webhook_notifications/">Webhooks</a>
+    <a href="{{ guide }}export_template_guide/">Export templates</a>
+    <a href="https://hubuum.github.io/hubuum/">Documentation</a>
+    <a href="https://github.com/hubuum">GitHub ↗</a>
+    <a href="{{ 'community/' | url }}">Community</a>
+  </footer>
+</body>
+</html>

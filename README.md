@@ -10,48 +10,49 @@ versioned documentation. It shares the theme and publishing tools from
 
 ## Homepage and shared styling
 
-This branch compares three interactive homepage designs. Use the bar above
-the navigation to switch designs while keeping your selected object and year.
-The URL sets the starting design. Append `&clean=1` to hide the review bar.
+This branch explores the same fictional inventory in four designs. Start with
+the whole graph, select an object to inspect its fields and follow its links,
+or use **Find an object** to browse by class. The design bar preserves the
+selection. Append `&clean=1` to a preview URL to hide the bar.
 
-| Preview path | Design |
+| Preview path | Concept |
 | --- | --- |
-| `/?design=fjord` | A Norwegian landscape connecting Atlas to Oslo and Bergen. This is the default. |
-| `/?design=transit` | A route map with a station for each object, drawn vertically on phones. |
-| `/?design=signal` | An exploded circuit diagram with selectable callouts. |
+| `/?design=orbit` | The default star chart links a service to its infrastructure, team and contract. |
+| `/?design=terrain` | A coastal map traces the connections between sites and people. |
+| `/?design=switchboard` | A patch panel shows connections as coloured cables. |
+| `/?design=notes` | Threads connect pinned index cards. |
 
-The three openings live in `overrides/studies.html` and `docs/assets/studies/`.
-They share the interactive inventory in `overrides/home.html` and
-`docs/assets/landing/`. The original [design studies](design/README.md)
-remain outside the published site.
+The entry point is `overrides/discovery.html`. The diagram, themes, example
+data and browser-only simulator live in `docs/assets/discovery/`. The earlier
+three explorations remain on `codex/graphic-homepage-concepts`.
 
-The opening, inventory cards and map share the same records and relationships
-in the homepage template. The locations and servers are grouped by class, with
-each location opposite its server. Selecting a record in any view highlights
-its direct links on the map. Dashed lines show additional steps in the open
-question. The history switches above the cards and the map control the same
-point in time.
+The two snapshots extend the Atlas example with fictional people, groups,
+contracts and sources. Last year, Bergen existed without web-02. Switching
+dates follows equivalent roles, so the contract, vendor and contact change.
+If a selected server disappears, the example returns to Atlas.
 
-The data model illustration groups objects by the source that maintains them.
-Selecting a source opens its most recently viewed object when available.
-The Fields view reads the same example JSON shown by the JSON switch.
-Following a related object updates the source, inventory and map together.
+### Trying an event
 
-The Objects view shows individual records and their links. The Classes view
-groups those records by type and shows the maximum number of links allowed
-on each side of a relationship. Selecting an example object in the class
-details opens it in the Objects view. The location and server limits match
-the Atlas dataset. The contract rules are illustrative, with at most one
-vendor and one manager per contract.
+1. Choose **Simulate event** on the overview or select a record first.
+2. Change a field, pick a recipient and choose the related data to attach.
+3. Edit the webhook message and the next step. **Run simulation** renders
+   the draft. Select a source beside the draft to highlight its contributions.
+4. Switch years, try an unmatched subscription or simulate a retry.
 
-The downloadable Atlas dataset includes web-01 in Oslo and web-02 in Bergen.
-The homepage adds fictional contracts, vendors, a manager and two points in
-time. Last year Atlas ran only on web-01. Bergen was already a location, but
-had no server. Today Atlas also runs on web-02 and has a new support contract.
-The example runs entirely in the browser.
+The simulator runs without network requests or persistent changes. It models
+a [Hubuum webhook](https://github.com/hubuum/hubuum/blob/v0.0.25/docs/events.md)
+that carries event fields to a receiving integration. The integration requests a
+[related-object export](https://github.com/hubuum/hubuum/blob/v0.0.25/docs/export_template_guide.md)
+and assembles the addressed draft. The second template expands editor shortcuts
+into example MiniJinja loops. Template previews support a limited field list.
+The page never executes arbitrary template code or connects to a chat service.
+
+Run `node --test tests/discovery.test.mjs` with Node 22.12 or later to check
+graph integrity, history, event filters and template handling.
+The documentation build does not require Node.
 
 `docs/assets/stylesheets/hubuum.css` is the canonical theme for all six sites,
-including retained release editions. Each page loads the same unversioned URL:
+including retained release editions. Documentation pages load the same unversioned URL
 <https://hubuum.github.io/assets/stylesheets/hubuum.css>. Change the palette tokens
 or shared documentation rules here and merge to `main`; other repositories need
 no commit, rebuild, or release. GitHub Pages' normal browser cache lifetime applies.
@@ -59,7 +60,7 @@ Keep styles compatible with older Zensical output and check light/dark modes,
 tables, search, and mobile layouts before publishing. Revert the CSS commit here
 to roll back a theme change.
 
-The studies override palette tokens on the homepage only. Its layout remains separate from
+The exploration uses its own homepage palette and layout, separate from
 the documentation shell, so changes to landing-page composition do not affect
 reference pages. Navigation uses normal page loads between these two layouts.
 
