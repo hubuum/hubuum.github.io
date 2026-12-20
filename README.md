@@ -10,13 +10,22 @@ versioned documentation. It shares the theme and publishing tools from
 
 ## Homepage and shared styling
 
-The Orbit homepage (`overrides/orbit.html`) introduces Hubuum through Atlas, a
-fictional service. Hover over, focus or select one of three questions to trace
-the answer on the map. Scroll down to see an Atlas upgrade trigger a template.
-The diagram follows Atlas to its contract and the contract to its manager.
-Dotted lines show how their fields fill the template. Only the Platform
-team receives the message. Use the history slider to follow a year of changes.
-The animation plays once and respects the browser's reduced motion setting.
+The Field guide homepage (`overrides/field-guide.html`) follows a repair
+request at a fictional observatory. Select **Find its contract**, then
+**Find the manager** to get from Antenna 07 to Ingrid Moen. Each illustration
+also has a direct shortcut below the scene.
+
+- **Relationships** lets you choose an underlined record to make it the
+  subject of a new sentence. Start over returns to the antenna.
+- **Data model** shows three classes. Choose one and move through the past
+  year to see how an object's fields and relationships changed.
+- **Automation** prints a sample dispatch for each event. Each message uses
+  three sources and has a single recipient. The examples use today's records
+  and run locally without contacting a server or sending messages.
+
+The illustrations, styles, browser interactions and sample data live in
+`docs/assets/field-guide/`. The history control only affects the record
+card. The compass, scene transitions and printer respect reduced motion.
 
 ### Interactive demo
 
@@ -34,9 +43,10 @@ selection. Append `&clean=1` to any preview URL to hide the bar.
 | `/demo/?design=switchboard` | A patch panel shows connections as coloured cables. |
 | `/demo/?design=notes` | Threads connect pinned index cards. |
 
-Both pages share the inventory and event templates in `docs/assets/discovery/`.
-The homepage uses `orbit.js` and `orbit.css`. The earlier
-three explorations remain on `codex/graphic-homepage-concepts`.
+The interactive demo uses a separate sample inventory and event templates
+in `docs/assets/discovery/`. The previous Orbit homepage remains on
+`codex/discovery-playground`. The earlier three explorations remain on
+`codex/graphic-homepage-concepts`.
 
 Drag the history slider or use its arrow keys to explore seven fictional
 snapshots of Atlas, two months apart. The graph updates in place. Watch the
@@ -66,8 +76,8 @@ and assembles the addressed draft. The second template expands editor shortcuts
 into example MiniJinja loops. Template previews support a limited field list.
 The page never executes arbitrary template code or connects to a chat service.
 
-Run `node --test tests/discovery.test.mjs` with Node 22.12 or later to check
-graph integrity, history, event filters and template handling.
+Run `node --test tests/*.test.mjs` with Node 22.12 or later to check
+the Field guide examples, graph integrity, history, event filters and templates.
 The documentation build does not require Node.
 
 `docs/assets/stylesheets/hubuum.css` is the canonical theme for all six sites,

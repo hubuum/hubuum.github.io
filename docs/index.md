@@ -1,6 +1,6 @@
 ---
-title: Hubuum — Explore your connected inventory
-template: orbit.html
+title: Hubuum — Open-source inventory and configuration database
+template: field-guide.html
 ---
 
 Hubuum is an open-source inventory and configuration management database
