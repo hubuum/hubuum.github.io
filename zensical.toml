@@ -8,6 +8,7 @@ edit_uri = "edit/main/docs/"
 docs_dir = "docs"
 nav = [
   { "Welcome" = "index.md" },
+  { "Interactive demo" = "demo.md" },
   { "Get started" = "get-started.md" },
   { "Community" = "community.md" },
 ]

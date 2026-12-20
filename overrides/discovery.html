@@ -6,6 +6,12 @@
   ('switchboard', 'Switchboard', 'Trace the links.', 'Route the change.', 'See what connects to what. Try a change, then follow its webhook to a message for the right team.'),
   ('notes', 'Field Notes', 'Every record', 'leaves a trail.', 'Start with a contract number. Follow the clues to a vendor, a contact and the services they support.')
 ] %}
+{% macro timeline(name) %}
+  <div class="timeline">
+    <input type="range" min="0" step="1" aria-label="{{ name }}">
+    <div class="timeline-labels" aria-hidden="true"><span>Last year</span><span class="time-label"></span><span>Today</span></div>
+  </div>
+{% endmacro %}
 <!doctype html>
 <html lang="en" data-theme="orbit">
 <head>
@@ -14,12 +20,12 @@
   <title>{{ page.meta.title }}</title>
   <meta name="description" content="{{ config.site_description }}">
   <meta name="theme-color" content="#080c1c">
-  <link rel="canonical" href="{{ config.site_url }}">
+  <link rel="canonical" href="{{ page.canonical_url }}">
   <link rel="icon" href="{{ 'assets/landing/favicon-orbit.svg' | url }}" type="image/svg+xml">
-  <link rel="stylesheet" href="{{ (assets ~ 'discovery.css') | url }}?v=7">
-  <link rel="stylesheet" href="{{ (assets ~ 'playback.css') | url }}?v=8">
+  <link rel="stylesheet" href="{{ (assets ~ 'discovery.css') | url }}?v=14">
+  <link rel="stylesheet" href="{{ (assets ~ 'playback.css') | url }}?v=14">
   <script src="{{ (assets ~ 'theme.js') | url }}?v=7"></script>
-  <script type="module" src="{{ (assets ~ 'explorer.js') | url }}?v=7"></script>
+  <script type="module" src="{{ (assets ~ 'explorer.js') | url }}?v=15"></script>
 </head>
 <body id="top">
   <a class="skip" href="#explore">Skip to the inventory</a>
@@ -34,7 +40,7 @@
   </aside>
   <header class="mast">
     <div class="wrap">
-      <a class="brand" href="#top" aria-label="Hubuum home">
+      <a class="brand" href="{{ 'index.html' | url }}" aria-label="Hubuum home">
         <svg viewBox="-32 -35 64 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round">
           <path d="M-14-10 0-18 14-10 14 7 0 15-14 7Z M-14-10 0-2 14-10 M0-2V15 M0-18V-27 M14 7 23 12 M-14 7-23 12"/>
           <circle cx="0" cy="-30" r="3"/><circle cx="26" cy="14" r="3"/><circle cx="-26" cy="14" r="3"/>
@@ -61,24 +67,17 @@
     <noscript><div class="wrap">Turn on JavaScript to explore the example inventory. <a href="{{ guide }}getting-started/example-dataset/">Read the Atlas guide ↗</a></div></noscript>
     <section id="explore" class="wrap" aria-label="Interactive example inventory" data-view="overview" hidden>
       <header class="toolbar">
-        <div class="bar-start">
-          <span class="kicker" id="sim-heading" hidden>Event simulator · Select a trigger object on the map</span>
-          <button id="browse" aria-label="Find an object" class="outline"><span data-icon="search"></span> <span id="browse-text">Find an object</span></button>
-          <fieldset class="period">
-            <legend class="sr">Inventory date</legend>
-            <label><input type="radio" name="year" value="past">Last year</label>
-            <label><input type="radio" name="year" value="now" checked>Today</label>
-          </fieldset>
+        <span class="kicker" id="sim-heading" hidden>Event simulator · Select a trigger object on the map</span>
+        <label id="browse"><span data-icon="search"></span><input id="search" type="search" placeholder="Search" aria-label="Find an object by name, class or field" autocomplete="off"></label>
+        <p id="map-tip" role="status"></p>
+        <div id="play-controls" hidden>
+          <button class="plain" id="pause"></button>
+          <button class="plain" id="finish">Skip to end</button>
+          <button class="plain" aria-label="Stop playback" data-overview>×</button>
         </div>
-        <div class="bar-end">
-          <div id="examples">
-            <select id="preset" aria-label="Example event"></select>
-            <button class="primary" id="try"><span data-icon="play"></span>Play event</button>
-          </div>
-          <button class="outline" id="close-event" hidden>Exit simulation</button>
-        </div>
+        {{ timeline('Inventory history') }}
+        <button class="outline" id="close-event" hidden>Exit simulation</button>
       </header>
-      <p class="notice" role="status" id="notice" hidden></p>
       <div class="workspace">
         <div class="map-column">
           <div class="chart">
@@ -86,24 +85,24 @@
             <svg class="wires" aria-hidden="true" preserveAspectRatio="none"></svg>
             <div id="nodes" role="group" aria-label="Inventory objects"></div>
             <div id="traveller" hidden aria-hidden="true"></div>
-            <div id="pickup" hidden aria-hidden="true"></div>
-          </div>
-          <div id="draft" hidden>
-            <div class="draft-heading">
-              <span class="kicker">Simulated message</span>
-              <div id="address" aria-live="polite"></div>
-            </div>
-            <p id="assembled" role="status" aria-atomic="true"></p>
-            <div class="draft-controls">
-              <button class="plain" id="finish">Skip to end</button>
-              <button class="plain" id="customize" hidden>Edit example</button>
-              <button class="plain" aria-label="Close example" data-overview>×</button>
-            </div>
+            <section id="draft" aria-label="Simulated notification" hidden>
+              <div class="label-line">
+                <span class="kicker"><span data-icon="mail"></span> Simulated message</span>
+                <button class="plain" aria-label="Close notification" data-overview>×</button>
+              </div>
+              <div role="status" aria-atomic="true">
+                <div id="address"></div>
+                <p id="assembled"></p>
+              </div>
+              <button class="plain" id="customize">Edit example ↗</button>
+            </section>
           </div>
           <div class="map-caption">
+            <button class="plain" id="back" aria-label="Back to previous object" hidden>← Back</button>
             <div id="trail" aria-label="Exploration path"></div>
-            <span id="totals"></span>
+            <button class="plain" id="clear-record" aria-label="Close object details" data-overview>×</button>
           </div>
+          <section id="record" aria-labelledby="object-title" hidden></section>
           <div id="legend" hidden></div>
           <div id="brief-editor" hidden>
             <div class="label-line"><label for="next-step">Next step for the recipient</label><button class="plain" id="reset-step">Reset next step</button></div>
@@ -115,18 +114,6 @@
             <p class="small">These shortcuts use the selected objects. Inspect the full export template below.</p>
           </div>
         </div>
-        <dialog id="record" aria-labelledby="object-title">
-          <div class="label-line">
-            <button class="plain" id="back" aria-label="Back to previous object" hidden>← Back</button>
-            <fieldset class="period">
-              <legend class="sr">Object date</legend>
-              <label><input type="radio" name="object-year" value="past">Last year</label>
-              <label><input type="radio" name="object-year" value="now" checked>Today</label>
-            </fieldset>
-            <button class="plain" aria-label="Close object details" data-overview>×</button>
-          </div>
-          <div id="object-body"></div>
-        </dialog>
         <aside class="inspector" id="lab" aria-label="Event simulator" hidden>
           <div class="lab-title"><span class="kicker">Local simulation</span><span id="stamp"></span></div>
           <h2 tabindex="-1">From change to message</h2>
@@ -155,7 +142,7 @@
         </aside>
       </div>
       <div class="questions" id="questions">
-        <span class="kicker">Try a path</span>
+        <span id="totals"></span>
         <button data-route="contact">Who handles renewals? <span>↗</span></button>
         <button data-route="team">Who owns Atlas? <span>↗</span></button>
         <button data-route="sites">Where does Atlas run? <span>↗</span></button>
@@ -163,11 +150,7 @@
       <section id="result" hidden aria-label="Simulation output">
         <div class="result-heading">
           <h3 id="output-year"></h3>
-          <fieldset class="period">
-            <legend class="sr">Response date</legend>
-            <label><input type="radio" name="response-year" value="past">Last year</label>
-            <label><input type="radio" name="response-year" value="now" checked>Today</label>
-          </fieldset>
+          {{ timeline('Response history') }}
         </div>
         <ol id="steps" aria-live="polite"></ol>
         <div id="receipt"></div>
@@ -175,18 +158,12 @@
         <details id="raw"><summary>Inspect event, templates and payload</summary><div id="code"></div></details>
       </section>
     </section>
-    <dialog id="catalog" aria-labelledby="catalog-title">
-      <div class="label-line"><h2 id="catalog-title">Browse by class</h2><button class="plain" aria-label="Close object browser">×</button></div>
-      <input type="search" id="search" placeholder="Search records, fields or sources" aria-label="Search records, fields or sources" autofocus>
-      <div id="matches"></div>
-    </dialog>
     <section class="story wrap" id="automation">
       <div>
         <p class="kicker">Events &amp; automation</p>
         <h2>Give a change <em>context.</em></h2>
-        <p>Atlas moves up to the Critical tier. A webhook carries the change to your integration. A template adds the support hours and contract manager’s email, then addresses the message to the team that owns Atlas.</p>
-        <button class="primary" id="example"><span data-icon="play"></span>Play the Atlas example</button>
-        <button class="plain" data-simulate>Build a custom event ↗</button>
+        <p>Atlas is upgraded to the Critical tier. The team that owns it needs to check whether its contract covers the new tier. A webhook carries the change to your integration. A template adds the support hours and the contract manager’s email, then addresses the message to the team.</p>
+        <button class="primary" data-open="atlas">Explore Atlas ↗</button>
       </div>
       <ol class="pipeline">
         <li><span data-icon="bolt"></span><div><b>Object updated</b><p>Hubuum records what changed in Atlas.</p></div></li>

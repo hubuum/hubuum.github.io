@@ -46,7 +46,7 @@ button:disabled { opacity: .6; cursor: default }
 button, .primary, .outline, .plain { display: inline-flex; align-items:center; justify-content:center; gap: 9px }
 a { text-decoration:none }
 a:hover, .plain:hover, .mast nav button:hover { text-decoration: underline; text-underline-offset: .23em }
-:focus-visible, .period label:has(:focus-visible) { outline: 3px solid var(--tone); outline-offset: 3px }
+:focus-visible { outline: 3px solid var(--tone); outline-offset: 3px }
 .icon { width: 1.2em; height: 1.2em; display: block; flex-shrink: 0 }
 .skip { position: absolute; z-index: 15; top: -100px; left: 12px; background: var(--panel); padding: 12px }
 .skip:focus { top: 0 }
@@ -60,7 +60,7 @@ h1 { font-size: clamp(3.2rem, 5.7vw, 5.9rem); letter-spacing: -.058em; line-heig
 h2 { font-size: clamp(2rem, 4.2vw, 4.2rem) }
 h3 { font-size: 1.22rem; letter-spacing: -.026em }
 em { color: var(--tone); font-style: normal }
-.primary, .outline, .plain, .period label { border-radius: var(--radius); min-height: 42px; padding: 8px 15px; font-size: .95rem; font-weight: 600 }
+.primary, .outline, .plain { border-radius: var(--radius); min-height: 42px; padding: 8px 15px; font-size: .95rem; font-weight: 600 }
 .primary { background: var(--hot); color: var(--on); gap: 12px }
 .primary:not(:disabled):hover { text-decoration: none; box-shadow: inset 0 0 0 2px var(--tone), inset 0 0 0 3px var(--on) }
 .primary span:last-child { font-size: 1.25em }
@@ -83,7 +83,7 @@ em { color: var(--tone); font-style: normal }
 #studies:has(nav[hidden]) button { position:static; font-size:.85rem; width:auto; padding-inline:13px }
 /* Opening */
 .mast { border-bottom: 1px solid var(--line) }
-.mast .wrap, .brand, .mast nav, .intro, .toolbar, .bar-start, .bar-end, .map-caption, #trail, .questions, footer { display:flex; align-items:center }
+.mast .wrap, .brand, .mast nav, .intro, .toolbar, .map-caption, #trail, .questions, footer { display:flex; align-items:center }
 .mast .wrap { height: 70px; gap:clamp(20px, 3vw, 55px) }
 .brand { font-size:1.78rem; letter-spacing:-.065em; font-weight:720; gap:9px }
 .brand svg { color:var(--tone); width:35px; height:37px }
@@ -93,13 +93,7 @@ em { color: var(--tone); font-style: normal }
 .intro>p { max-width: 43ch; width:39%; font-size:clamp(1rem, 1.48vw, 1.4rem); line-height:1.42; color:var(--copy); letter-spacing:-.02em; margin-bottom: 4px }
 .toolbar, .map-caption, .label-line, .lab-title { justify-content: space-between; gap: 12px }
 .toolbar { padding-block: 13px; border-top:1px solid var(--line) }
-.bar-start, .bar-end { gap: 14px }
 #totals { font-size:.72rem; color:var(--copy); letter-spacing:.035em }
-.period { display:flex; border:1px solid var(--line); border-radius: var(--radius); padding: 3px; gap: 2px }
-.period label { position:relative; cursor:pointer; font-weight:550; padding:7px 14px; font-size:.9rem; min-height:34px; line-height:20px; color:var(--copy); border-radius: max(0px,calc(var(--radius) - 3px)) }
-.period input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer }
-.period label:has(:checked) { background:var(--ink); color:var(--paper) }
-.notice { background:var(--panel); padding: 12px 16px; border-left:3px solid var(--tone); font-size:.94rem; margin-bottom:12px }
 /* The graph uses the width of its own column to choose its layout. */
 .workspace { display:grid; gap:18px; grid-template-columns:minmax(0,1fr) }
 [data-view="event"] .workspace { grid-template-columns:minmax(0,1fr) clamp(365px,33%,454px) }
@@ -156,39 +150,31 @@ em { color: var(--tone); font-style: normal }
 #trail { gap: 8px 13px; flex-wrap:wrap }
 #trail b { font-weight:600 }
 #trail b, #receipt [data-tone] { color:var(--tag) }
-#trail .icon { color:var(--tone) }
 
 .questions { font-size:1rem; gap:18px; justify-content:space-between; padding-block:22px; border-bottom:1px solid var(--line) }
 .questions button { text-align:left; justify-content:space-between; font-weight:570; gap:12px; letter-spacing:-.015em }
 .questions button span { color:var(--tone) }
 .questions button:hover { color:var(--tone) }
 /* Inspector and event controls */
-.inspector, dialog, .brief, .provenance { border:1px solid var(--line); border-radius:var(--radius); background:var(--panel); color:var(--ink); padding:clamp(16px,1.85vw,28px) }
-.inspector h2, dialog h2 { font-size:clamp(1.56rem,2.15vw,2.1rem); margin:10px 0; overflow-wrap:anywhere }
-#record h2 { font-size:clamp(2rem,3.3vw,3rem) }
+.inspector, .brief, .provenance { border:1px solid var(--line); border-radius:var(--radius); background:var(--panel); color:var(--ink); padding:clamp(16px,1.85vw,28px) }
+.inspector h2 { font-size:clamp(1.56rem,2.15vw,2.1rem); margin:10px 0; overflow-wrap:anywhere }
 .label-line, .lab-title { display:flex; align-items:center; gap:8px }
 .label-line .plain { min-height:26px; padding:0 4px; font-size:1.45rem }
 dl { border-block:1px solid var(--line); padding-block:10px; margin-block:20px }
-dl>div, .related button, #systems button, #matches button { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-block:6px; font-size:1rem }
+dl>div, .related button, #systems button { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-block:6px; font-size:1rem }
 dt { color:var(--copy) }
 dt::first-letter { text-transform:uppercase }
 dd { text-align:right; font-weight:560; overflow-wrap:anywhere }
 .related { margin-top:10px }
 .related button { width:100%; text-align:left; min-height:39px; color:var(--copy) }
-.related b, #matches small { color:var(--tone) }
-.related button:hover, #matches button:hover, #systems button:hover { text-decoration:underline }
-dialog { width:min(92%,650px); max-height:85dvh; margin:auto }
-dialog::backdrop { background:#051012b8; backdrop-filter:blur(6px) }
-#matches { margin-top:18px; display:grid; grid-template-columns:1fr 1fr; gap:16px 24px }
-#matches h3 { display:flex; align-items:center; gap:7px; font-size:1rem; border-bottom:1px solid var(--line); padding-bottom:7px }
-#matches button { width:100%; text-align:left }
-#matches small { text-align:right; font-size:.8rem }
+.related b { color:var(--tone) }
+.related button:hover:hover, #systems button:hover { text-decoration:underline }
 .small, .footnote, #stamp, #code p { font-size:.9rem; color:var(--copy); line-height:1.45; letter-spacing:0 }
 #stamp { text-transform:none; font-family:var(--mono); font-size:.76rem }
 .row, .inserts { display:grid; grid-template-columns:1fr 1fr; gap:10px }
 .inserts { grid-template-columns:minmax(0,1fr) auto }
 #lab label, #settings { display:block; font-size:.86rem; font-weight:550; min-width:0; margin-top:12px }
-select, input:not([type="radio"],[type="checkbox"]), textarea { display:block; width:100%; min-width:0; background:var(--paper); border:1px solid var(--line); border-radius:min(var(--radius),7px); padding:9px; font-size:.94rem; font-weight:440; margin-top:5px }
+select, input:not([type="range"],[type="checkbox"]), textarea { display:block; width:100%; min-width:0; background:var(--paper); border:1px solid var(--line); border-radius:min(var(--radius),7px); padding:9px; font-size:.94rem; font-weight:440; margin-top:5px }
 #lab .inserts { display:grid; margin-top:7px }
 .inserts select, textarea, pre { font: .84rem/1.5 var(--mono) }
 .inserts select { margin:0 }
@@ -330,9 +316,7 @@ footer strong { font-size:1.65rem; letter-spacing:-.06em; margin-right:auto }
 @media (max-width: 900px) {
   .mast nav a:last-child { display:none }
   .workspace, [data-view="event"] .workspace { grid-template-columns:minmax(0,1fr) }
-  .questions .kicker { display:none }
   #totals { display:none }
-  .bar-start,.bar-end { gap:9px }
   #systems { grid-template-columns:repeat(2,1fr) }
   #steps li { padding:13px }
   .story { gap:6% }
@@ -349,11 +333,7 @@ footer strong { font-size:1.65rem; letter-spacing:-.06em; margin-right:auto }
   [data-theme="switchboard"] h1 { font-size:min(8.6vw,3.8rem) }
   .kicker { font-size:.66rem }
   .toolbar { gap:6px }
-  #browse-text { display:none }
-  #browse { padding:9px; width:40px }
-  .period label, .toolbar .primary, .toolbar .outline { font-size:.84rem; padding-inline:10px }
-  .toolbar .primary { gap:5px }
-  .bar-end { justify-content:space-between }
+  .toolbar .outline { font-size:.84rem; padding-inline:10px }
   [data-view="event"] #sim-heading { display:none }
   .story, #receipt, #code { grid-template-columns:minmax(0,1fr); gap:20px }
   .story p:not(.kicker), .sources p:not(.kicker,.footnote) { font-size:1.05rem }
@@ -373,19 +353,14 @@ footer strong { font-size:1.65rem; letter-spacing:-.06em; margin-right:auto }
   #studies button { right:1% }
 }
 @media (max-width:500px) {
-  #systems, #matches { grid-template-columns:1fr }
+  #systems { grid-template-columns:1fr }
   #legend .label-line { display:block }
   #systems { gap:18px }
-  #matches { gap:12px }
   .inserts select { font-size:.78rem }
   .row { gap:8px }
-  .bar-end { gap:6px }
-  .toolbar .primary, .period label { padding-inline:8px; white-space:nowrap }
-  .bar-start { gap:4px }
 }
 @media (max-width:380px) {
-  .toolbar .primary .icon { display:none }
-  .toolbar .primary, .toolbar .outline, .period label { font-size:.76rem; padding-inline:6px }
+  .toolbar .outline { font-size:.76rem; padding-inline:6px }
   #studies a { padding-inline:6px }
   #studies a::before { display:none }
   .node small { font-size:.48rem }
@@ -441,7 +416,6 @@ footer strong { font-size:1.65rem; letter-spacing:-.06em; margin-right:auto }
 }
 
 .result-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:24px; padding-top:20px; border-top:1px solid var(--line) }
-.result-heading .period { flex:none }
 .result-heading h3 { line-height:1.24 }
 #lab { display:flex; flex-direction:column }
 #settings { margin-bottom:auto }

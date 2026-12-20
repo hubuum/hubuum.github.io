@@ -10,37 +10,50 @@ versioned documentation. It shares the theme and publishing tools from
 
 ## Homepage and shared styling
 
-This branch explores the same fictional inventory in four designs. Start with
-the whole graph, select an object to inspect its fields and follow its links,
-or use **Find an object** to browse by class. Orbit opens without the design
-bar. Use `/?design=orbit&compare=1` to compare designs without losing your
+The Orbit homepage (`overrides/orbit.html`) introduces Hubuum through Atlas, a
+fictional service. Hover over, focus or select one of three questions to trace
+the answer on the map. Scroll down to see an Atlas upgrade trigger a template.
+The diagram follows Atlas to its contract and the contract to its manager.
+Dotted lines show how their fields fill the template. Only the Platform
+team receives the message. Use the history slider to follow a year of changes.
+The animation plays once and respects the browser's reduced motion setting.
+
+### Interactive demo
+
+**Explore the demo** opens `/demo/` (`overrides/discovery.html`). Select an
+object to see its fields and links below the map.
+**Search** highlights matches by name, class, source or field. Press Enter to
+inspect the first match. Orbit opens without the design bar.
+Use `/demo/?design=orbit&compare=1` to compare designs without losing your
 selection. Append `&clean=1` to any preview URL to hide the bar.
 
 | Preview path | Concept |
 | --- | --- |
-| `/?design=orbit` | The default star chart links a service to its infrastructure, team and contract. |
-| `/?design=terrain` | A coastal map traces the connections between sites and people. |
-| `/?design=switchboard` | A patch panel shows connections as coloured cables. |
-| `/?design=notes` | Threads connect pinned index cards. |
+| `/demo/?design=orbit` | The default star chart links a service to its infrastructure, team and contract. |
+| `/demo/?design=terrain` | A coastal map traces the connections between sites and people. |
+| `/demo/?design=switchboard` | A patch panel shows connections as coloured cables. |
+| `/demo/?design=notes` | Threads connect pinned index cards. |
 
-The entry point is `overrides/discovery.html`. The diagram, themes, example
-data and browser-only simulator live in `docs/assets/discovery/`. The earlier
+Both pages share the inventory and event templates in `docs/assets/discovery/`.
+The homepage uses `orbit.js` and `orbit.css`. The earlier
 three explorations remain on `codex/graphic-homepage-concepts`.
 
-The two snapshots extend the Atlas example with fictional people, groups,
-contracts and sources. Last year, Bergen existed without web-02. Switching
-dates follows equivalent roles, so the contract, vendor and contact change.
-If a selected server disappears, the example returns to Atlas.
+Drag the history slider or use its arrow keys to explore seven fictional
+snapshots of Atlas, two months apart. The graph updates in place. Watch the
+team change eight months ago, the contract change six months ago and web-02
+appear in Bergen four months ago. Selected details follow the same role
+through time. If the selected server disappears, the graph clears the selection.
 
 ### Trying an event
 
-1. Press **Play event** to follow a service change across the graph. Choose a
-   contract extension or a server upgrade from the menu for another route.
-2. Select any object to open its details over the graph. Compare dates, follow
-   a direct link or play one of two changes specific to that object.
-3. The pulse follows the links while the draft collects fields and a recipient.
-   Switch dates to play against the other snapshot. Reduced motion shows the
-   completed draft immediately.
+1. Select an object to inspect its fields, compare dates or follow a direct
+   link. Under **Play an event**, each example explains what changes, who
+   receives the message and why. Hover or focus a choice to preview the path.
+2. Choose **Tier is raised to Critical** on Atlas to follow a service change.
+   Select the contract or a server to try a renewal or a capacity change.
+3. Follow the pulse to the recipient. A notification bubble beside that
+   object shows the complete message on arrival. Reduced motion shows the
+   result immediately. Moving the slider stops playback and clears the bubble.
 4. Choose **Edit example** to inspect or change the templates, recipient and
    attached fields. **Run simulation** renders the draft and delivery steps.
    Select a source beside the draft to highlight its contributions.

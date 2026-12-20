@@ -1,0 +1,140 @@
+{% set assets = 'assets/discovery/' %}
+{% set guide = 'https://hubuum.github.io/hubuum/v0.0.25/' %}
+{% set demo = 'demo/' | url %}
+{% macro brand() %}
+  <a class="brand" href="#top" aria-label="Hubuum home">
+    <svg viewBox="-32 -35 64 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round">
+      <path d="M-14-10 0-18 14-10 14 7 0 15-14 7Z M-14-10 0-2 14-10 M0-2V15 M0-18V-27 M14 7 23 12 M-14 7-23 12"/>
+      <circle cx="0" cy="-30" r="3"/><circle cx="26" cy="14" r="3"/><circle cx="-26" cy="14" r="3"/>
+    </svg>hubuum
+  </a>
+{% endmacro %}
+{% macro arrow() %}
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+{% endmacro %}
+{% macro chart(id, label) %}
+  <div class="constellation" id="{{ id }}" role="img" aria-label="{{ label }}">
+    <svg class="connections" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
+    <div class="objects" aria-hidden="true"></div>
+  </div>
+{% endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ page.meta.title }}</title>
+  <meta name="description" content="{{ config.site_description }}">
+  <meta name="theme-color" content="#070b1b">
+  <link rel="canonical" href="{{ config.site_url }}">
+  <link rel="icon" href="{{ 'assets/landing/favicon-orbit.svg' | url }}" type="image/svg+xml">
+  <script>
+    // Keep links to earlier design studies working at their new home.
+    const query = new URLSearchParams(location.search);
+    if (query.has('compare') || ['terrain', 'switchboard', 'notes'].includes(query.get('design'))) {
+      location.replace('{{ demo }}' + location.search + location.hash);
+    }
+  </script>
+  <link rel="stylesheet" href="{{ (assets ~ 'orbit.css') | url }}">
+  <script type="module" src="{{ (assets ~ 'orbit.js') | url }}"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#explore">Skip to the inventory</a>
+  <header>
+    <div class="wrap">
+      {{ brand() }}
+      <nav aria-label="Main">
+        <a href="#explore">Relationships</a>
+        <a href="#automation">Automation</a>
+        <a href="#history">History</a>
+        <a href="https://hubuum.github.io/hubuum/">Documentation {{ arrow() }}</a>
+      </nav>
+      <a class="cta" href="{{ demo }}">Explore the demo {{ arrow() }}</a>
+    </div>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="headline">
+      <div class="intro wrap">
+        <h1 id="headline">One inventory. <em>Every connection.</em></h1>
+        <p>Hubuum is an open-source inventory and configuration database.
+          <span>Connect servers, services, people and contracts across the tools you use.</span></p>
+      </div>
+      <div class="overview wrap" id="explore">
+        {{ chart('atlas-map', 'Atlas runs on web-01 in Oslo and web-02 in Bergen. Platform owns Atlas. Contract C-204 covers support.') }}
+        <div class="questions" role="group" aria-label="Explore relationships" hidden>
+          <button data-question="sites" aria-pressed="false" aria-controls="answer"><span data-icon="Location"></span>Where does Atlas run?</button>
+          <button data-question="team" aria-pressed="false" aria-controls="answer"><span data-icon="Group"></span>Who owns Atlas?</button>
+          <button data-question="support" aria-pressed="false" aria-controls="answer"><span data-icon="Contact"></span>Who do we contact for support?</button>
+        </div>
+        <p id="answer" role="status"></p>
+        <noscript>
+          <p>Atlas runs on web-01 in Oslo and web-02 in Bergen. The Platform team owns it.
+          Mia Lund at Fjord IT handles support under contract C-204.</p>
+        </noscript>
+      </div>
+    </section>
+    <section class="chapter wrap" id="automation" aria-labelledby="automation-heading">
+      <div class="copy">
+        <p class="eyebrow">Event automation</p>
+        <h2 id="automation-heading">When something changes, <em>the context matters.</em></h2>
+        <p>Atlas is upgraded to Critical. Does its support contract cover the new tier?</p>
+        <p>A Hubuum webhook triggers your integration. It finds Atlas’s contract, <span style="white-space:nowrap">C-204</span>, then looks up who manages it. The Platform team gets the support hours and Liv Berg’s email in one message.</p>
+      </div>
+      <div class="example">
+        <div class="constellation" id="event-map" role="img" aria-label="Atlas is covered by C-204, which is managed by Liv Berg. The template combines the contract’s support hours with Liv’s email. Only Platform receives the message.">
+          <svg class="connections" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+            <path class="relation coverage" d="M100 600 C100 290 340 474 340 140"/>
+            <path class="relation management" d="M340 140 H660"/>
+            {% for kind, curve in [('Contract', 'M340 140 C340 370 447 280 447 600'), ('Person', 'M660 140 C660 370 553 280 553 600')] %}
+              <g data-kind="{{ kind }}">
+                <path d="{{ curve }}"/>
+                <path class="spark" d="{{ curve }}" pathLength="1"/>
+              </g>
+            {% endfor %}
+          </svg>
+          <div class="trigger"></div>
+          <div class="template"><span aria-hidden="true">{ }</span> Template</div>
+          <div class="delivery"><span data-icon="mail"></span></div>
+          <div class="objects" aria-hidden="true"></div>
+        </div>
+        <div class="notification">
+          <div><span data-icon="mail"></span> <strong id="recipient">#platform</strong> <small>Example message</small></div>
+          <p id="message">Atlas was upgraded from Business to Critical. Check the coverage on C-204 with Liv Berg.</p>
+        </div>
+      </div>
+    </section>
+    <section class="chapter wrap" id="history" aria-labelledby="history-heading">
+      <div class="copy">
+        <p class="eyebrow">Inventory history</p>
+        <h2 id="history-heading">Your inventory <em>has a history.</em></h2>
+        <p>When did Atlas expand to Bergen? Who owned it before Platform? Follow the same service back through a year of changes.</p>
+        <div class="timeline" hidden>
+          <input type="range" min="0" step="1" aria-label="Inventory history" aria-describedby="change">
+          <div aria-hidden="true"><span>Last year</span><strong></strong><span>Today</span></div>
+          <p id="change" role="status"></p>
+        </div>
+      </div>
+      {{ chart('history-map', 'Atlas and its linked objects over time') }}
+    </section>
+    <section class="closing" aria-labelledby="closing-heading">
+      <div class="wrap">
+        <h2 id="closing-heading">What would <em>you connect?</em></h2>
+        <p>Define a class for each kind of record you track. Link individual objects across your systems, from a server in your inventory to a person in your directory.</p>
+        <div class="actions">
+          <a class="cta" href="{{ guide }}getting-started/first-server/">Run Hubuum {{ arrow() }}</a>
+          <a class="demo-link" href="{{ demo }}">Explore the demo {{ arrow() }}</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    {{ brand() }}
+    <nav aria-label="Footer">
+      <a href="{{ 'get-started/' | url }}">Get started</a>
+      <a href="https://hubuum.github.io/hubuum/">Documentation {{ arrow() }}</a>
+      <a href="{{ 'community/' | url }}">Community</a>
+      <a href="https://github.com/hubuum">GitHub {{ arrow() }}</a>
+    </nav>
+  </footer>
+</body>
+</html>

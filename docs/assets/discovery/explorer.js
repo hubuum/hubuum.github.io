@@ -1,7 +1,7 @@
-import { inventory, counts, trailAt, pathsFrom, fields, recipients } from './inventory.js?v=3';
-import { icon, drawDiagram } from './diagram.js?v=7';
-import { examplesFor, buildExample } from './examples.js?v=7';
-import { createPlayer } from './player.js?v=7';
+import { inventory, timeline, changedKeys, counts, trailAt, pathsFrom, fields, recipients } from './inventory.js?v=15';
+import { icon, drawDiagram } from './diagram.js?v=14';
+import { examplesFor, buildExample } from './examples.js?v=15';
+import { createPlayer } from './player.js?v=14';
 import { compileExport, suggestedStep, exampleEvent, defaultMessage, variables, renderMessage, delivery } from './events.js?v=3';
 
 const $ = selector => document.querySelector(selector);
@@ -9,32 +9,32 @@ const ui = $('#explore');
 const draw = drawDiagram($('.chart'));
 const player = createPlayer(ui);
 const record = $('#record');
-const preset = $('#preset');
 const all = () => Object.values(records);
 const fieldName = key => key.replaceAll('_', ' ');
 const selected = () => trail.at(-1);
 const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-const year = () => period === 'now' ? 'Today' : 'Last year';
+const year = () => timeline[period];
+const search = $('#search');
+const sliders = document.querySelectorAll('.timeline input');
 const jump = el => el.scrollIntoView({ block: 'start' });
 const btn = (key, text) => '<button data-open="' + key + '">' + text + '</button>';
 const options = rows => rows.map(([key, text]) => '<option value="' + key + '">' + text + '</option>').join('');
 const isLab = () => ui.dataset.view === 'event';
-let period = 'now', records = inventory(period), trail = [], guided = '', lastTrail = [];
+let period = timeline.length - 1, records = inventory(period), trail = [], guided = '', lastTrail = [];
 let paths, context, origin, eventState;
-let choices = [];
 for (const el of document.querySelectorAll('[data-icon]')) el.innerHTML = icon(el.dataset.icon);
 
-function presets(choice) {
-  choices = ['atlas', 'agreement', records.two ? 'two' : 'one'].map(key => examplesFor(records[key])[0]);
-  if (choice && !choices.some(c => c.origin === choice.origin && c.index === choice.index)) choices.push(choice);
-  preset.innerHTML = options(choices.map((c, i) => [i, records[c.origin].name + ' · ' + c.label]));
-  if (choice) preset.selectedIndex = choices.findIndex(c => c.origin === choice.origin && c.index === choice.index);
-}
-
 function updateInventory() {
-  const prior = choices[preset.selectedIndex];
-  const source = prior && (records[prior.origin] || records.one);
-  presets(source && examplesFor(source)[prior.index]);
+  for (const slider of sliders) {
+    slider.max = timeline.length - 1;
+    slider.value = period;
+    slider.parentElement.dataset.at = period === 0 ? 'start' : period === timeline.length - 1 ? 'end' : 'middle';
+    slider.setAttribute('aria-valuetext', year());
+    slider.style.setProperty('--intervals', slider.max);
+    slider.style.setProperty('--progress', (period / slider.max * 100) + '%');
+    slider.nextElementSibling.querySelector('.time-label').textContent =
+      period === 0 || period === timeline.length - 1 ? '' : year();
+  }
   const tally = counts(records);
   $('#totals').textContent = tally.objects + ' objects · ' + tally.links + ' links · ' + tally.sources + ' sources';
   const sources = new Map();
@@ -49,51 +49,56 @@ function updateInventory() {
 
 function setView(view) {
   player.stop();
-  if (record.open && view !== 'record') record.close();
+  record.hidden = view !== 'record';
+  $('#back').hidden = view !== 'record' || trail.length < 2;
+  $('#clear-record').hidden = view !== 'record';
+  if (view !== 'overview') search.value = '';
   ui.dataset.view = view;
-  $('#questions').hidden = view === 'event' || view === 'playing';
-  $('.map-caption').hidden = view === 'playing';
-  $('#examples').hidden = view === 'event';
+  $('#questions').hidden = view !== 'overview';
+  $('.map-caption').hidden = view === 'playing' || view === 'overview';
+  $('#map-tip').hidden = view !== 'overview';
   $('#browse').hidden = view === 'event';
-  $('#totals').hidden = view !== 'overview';
   for (const id of ['#lab', '#legend', '#close-event', '#result', '#brief-editor', '#sim-heading']) $(id).hidden = view !== 'event';
 }
 
 function recordPanel() {
   const key = selected();
   const r = records[key];
-  const info = key === 'contact' ? 'The vendor’s contact for renewal questions.' :
-    key === 'platform' ? 'This group owns Atlas. Its team lead is ' + records.owner.name + '.' :
-    key === 'atlas' ? (records.two ? 'Atlas runs in both Oslo and Bergen.' : 'Atlas ran in Oslo. Bergen had no server yet.') : '';
-  $('#back').hidden = trail.length < 2;
-  $('#object-body').innerHTML = '<h2 id="object-title" tabindex="-1">' + icon(r.kind) + r.name +
+  const choices = examplesFor(records, key);
+  record.innerHTML = '<div><h2 id="object-title" tabindex="-1">' + icon(r.kind) + r.name +
     '<span class="kicker">' + r.kind + '</span></h2>' +
-    (info ? '<p class="small">' + info + '</p>' : '') +
     '<dl><div><dt>Source</dt><dd>' + r.source + '</dd></div>' +
     Object.entries(r.data).map(([field,value]) => '<div><dt>' + fieldName(field) + '</dt><dd>' + value + '</dd></div>').join('') +
-    '</dl><h3>Play an event</h3><div class="object-events">' +
-    examplesFor(r).map(({label,index}) => '<button class="outline" data-example="' + index + '">' +
-      icon('play') + label + '</button>').join('') +
-    '</div><h3>Direct links <span>· ' + r.links.length + '</span></h3><div class="related">' +
+    '</dl><button class="plain" data-simulate>Build a custom event ↗</button></div>' +
+    '<div class="event-list"><div class="label-line"><h3>Play an event</h3><span class="small">Who gets notified and why</span></div>' +
+    '<div class="object-events">' +
+    (r.links.length ? choices.map(({label, index, recipient, reason}) =>
+      '<button data-example="' + index + '" aria-labelledby="event-' + index + '" aria-describedby="why-' + index + '">' +
+      icon('play') + '<strong id="event-' + index + '"><span class="sr">Play event </span>' + esc(label) + '</strong>' +
+      '<span id="why-' + index + '">' + (recipient ? '<b>' + esc(recipient) + '</b> ' : '') + esc(reason) + '</span></button>'
+    ).join('') : '<p class="small">No linked recipient yet. Move forward in time to see the events for Bergen.</p>') +
+    '</div></div><div><h3>Direct links <span>· ' + r.links.length + '</span></h3><div class="related">' +
     (r.links.map(({key,verb}) => btn(key, '<span>' + verb + '</span><b>' + records[key].name + ' ↗</b>')).join('') ||
-    '<p>No server in Bergen last year. Select Today to see the new link.</p>') + '</div>' +
-    '<button class="plain" data-simulate>Build a custom event ↗</button>';
-  const node = $('.node[data-key="' + key + '"]');
-  const switchingDate = record.querySelector('.period:focus-within');
-  record.classList.toggle('on-left', node.offsetLeft > $('.chart').clientWidth * .5);
-  if (!record.open) {
-    node.focus({preventScroll:true});
-    record.showModal();
+    '<p>No server is linked to Bergen at this point.</p>') + '</div></div>';
+  for (const button of record.querySelectorAll('[data-example]')) {
+    const choice = choices[button.dataset.example];
+    button.onclick = () => play(choice);
+    button.onmouseenter = button.onfocus = () => {
+      const colors = { [key]: 'focus' };
+      if (choice.to) colors[choice.to] = 'recipient';
+      draw(records, [choice.route], colors, key, id => id === choice.to ? 'To' : '');
+    };
+    button.onmouseleave = button.onblur = () => {
+      if (!record.hidden && button.isConnected) drawConnections(key);
+    };
   }
-  record.scrollTop = 0;
-  if (!switchingDate) $('#object-title').focus({preventScroll:true});
 }
-record.oncancel = e => { e.preventDefault(); reset(); };
-record.onclick = e => {
-  if (e.target !== record) return;
-  const box = record.getBoundingClientRect();
-  if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) reset();
-};
+
+function showRecord() {
+  $('#object-title').focus({preventScroll:true});
+  const block = ui.offsetHeight <= innerHeight ? 'start' : 'nearest';
+  (block === 'start' ? ui : record).scrollIntoView({block});
+}
 
 function showTrail(path) {
   $('#trail').innerHTML = path.map((key,i) => {
@@ -102,17 +107,21 @@ function showTrail(path) {
   }).join('');
 }
 
+function drawConnections(key) {
+  const branches = records[key].links.map(link => [key, link.key]);
+  draw(records, guided ? [trail] : [trail, ...branches], { [key]: 'focus' }, key, () => '');
+}
+
 function explore() {
   const key = selected();
   setView(key ? 'record' : 'overview');
+  $('#map-tip').textContent = 'Select an object to follow its links or play an event.';
   if (!key) {
-    $('#trail').innerHTML = icon('links') + '<span>Select an object to see its data, follow links or play an event.</span>';
-    draw(records, [], {}, null, () => '');
+    filterGraph();
     return;
   }
   showTrail(trail);
-  const branches = records[key].links.map(link => [key, link.key]);
-  draw(records, guided ? [trail] : [trail, ...branches], { [key]: 'focus' }, key, () => '');
+  drawConnections(key);
   recordPanel();
 }
 
@@ -128,7 +137,7 @@ function openRecord(key, direct = false) {
   else if (records[selected()].links.some(link => link.key === key)) trail.push(key);
   else trail = [key];
   explore();
-  if (direct) jump(ui);
+  showRecord();
 }
 
 function examplePath(kind) {
@@ -138,37 +147,43 @@ function examplePath(kind) {
   if (kind === 'sites') trail = records.two ? ['bergen','two','atlas','one','oslo'] : ['atlas','one','oslo'];
   explore();
 }
-function notice(text) {
-  $('#notice').hidden = !text;
-  $('#notice').textContent = text;
-}
 function reset() {
+  const focusKey = selected() || player.current?.origin;
   trail = [];
   guided = '';
-  notice('');
+  search.value = '';
   explore();
+  if (focusKey && records[focusKey]) $('.node[data-key="' + focusKey + '"]').focus({preventScroll:true});
 }
 
-function search() {
-  const needle = $('#search').value.toLowerCase().trim();
-  const groups = new Map();
-  for (const r of all()) {
-    if (![r.name, r.kind, r.source, ...Object.keys(r.data), ...Object.values(r.data)].join(' ').toLowerCase().includes(needle)) continue;
-    if (!groups.has(r.kind)) groups.set(r.kind, []);
-    groups.get(r.kind).push(r);
+function filterGraph() {
+  const needle = search.value.toLowerCase().trim();
+  const matches = needle ? all().filter(r =>
+    [r.name, r.kind, r.source, ...Object.keys(r.data), ...Object.values(r.data)]
+      .join(' ').toLowerCase().includes(needle)) : [];
+  const paths = matches.map(r => [r.key]);
+  draw(records, needle && !matches.length ? [[]] : paths, {}, null, () => '');
+  if (needle) {
+    $('#map-tip').textContent = matches.length ? matches.length + (matches.length === 1 ? ' match' : ' matches') +
+      ' · Enter to explore ' + matches[0].name : 'No matches in this snapshot.';
   }
-  $('#matches').innerHTML = [...groups].map(([kind, list]) => '<div><h3>' + icon(kind) + kind + ' · ' + list.length +
-    '</h3>' + list.map(r => btn(r.key, r.name + '<small>' + r.source + ' ↗</small>')).join('') + '</div>').join('') ||
-    '<p>No matching objects ' + (period === 'past' ? 'last year.' : 'today.') + '</p>';
+  return matches[0];
 }
-$('#browse').onclick = () => {
-  if (player.current) player.pause();
-  $('#search').value = '';
-  search();
-  $('#catalog').showModal();
+
+search.oninput = () => {
+  trail = [];
+  guided = '';
+  explore();
 };
-$('#catalog .plain').onclick = () => $('#catalog').close();
-$('#search').oninput = search;
+search.onkeydown = e => {
+  if (e.key === 'Enter' && search.value.trim()) {
+    const match = filterGraph();
+    if (match) openRecord(match.key, true);
+  }
+};
+ui.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && (player.current || selected()) && !isLab()) reset();
+});
 $('#back').onclick = () => {
   guided = '';
   trail.pop();
@@ -177,90 +192,66 @@ $('#back').onclick = () => {
 document.addEventListener('click', e => {
   const el = e.target.closest('button, a');
   if (!el) return;
-  notice('');
   const d = el.dataset;
   if ('overview' in d) {
     reset();
-    if (el.tagName === 'BUTTON' && !el.closest('#record')) jump(ui);
+    if (el.tagName === 'BUTTON') jump(ui);
   }
-  if ('example' in d) play(examplesFor(records[selected()])[Number(d.example)]);
   if ('simulate' in d) {
     if (isLab()) jump(ui);
-    else startLab(selected() || 'atlas');
+    else startLab(selected());
   }
   if (d.key) openRecord(d.key);
   if (d.open) {
-    const direct = Boolean(el.closest('#systems, #matches'));
-    if ($('#catalog').open) $('#catalog').close();
+    const direct = Boolean(el.closest('#systems, #automation'));
     if (direct && isLab()) reset();
     openRecord(d.open, direct);
   }
   if (d.route) {
     examplePath(d.route);
-    jump(ui);
+    showRecord();
   }
 });
 
-const years = document.querySelectorAll('.period input');
-for (const radio of years) {
-  radio.onchange = () => {
+// Scrubbing changes the inventory directly. Never replay an event or move
+// focus away from the range input in response to a change of date.
+for (const slider of sliders) {
+  slider.oninput = () => {
     const prior = records;
-    period = radio.value;
-    for (const other of years) other.checked = other.value === period;
+    period = slider.valueAsNumber;
     records = inventory(period);
-    const playing = player.current;
-    const last = isLab() ? origin : playing?.origin || selected();
-    const removed = last === 'two' && !records.two;
     updateInventory();
-    if (playing && removed) {
-      reset();
-      notice('web-02 did not exist last year. Play the same change on web-01 or switch back to Today.');
-      return;
-    }
-    if (playing) {
-      play(examplesFor(records[last])[playing.index]);
-      return;
-    }
     if (isLab()) {
       lastTrail = trailAt(records, lastTrail);
       const replay = $('#result').classList.contains('ran');
+      const removed = !records[origin];
       const keep = !removed && paths.size > 1 && pathsFrom(records, origin).size > 1;
       const customValue = $('#value').value !== String(prior[origin].change);
       startLab(removed ? 'atlas' : origin, { scroll: false, keep, replay, customValue });
     } else if (guided) examplePath(guided);
     else {
-      if (trail.length) trail = trailAt(records, trail);
+      trail = records[selected()] ? trailAt(records, trail) : [];
       explore();
     }
-    if (record.open) {
-      if (removed) $('#object-body .small').textContent = 'web-02 did not exist last year. Atlas ran on web-01 in Oslo.';
-      return;
+    for (const key of changedKeys(prior, records)) {
+      $('.node[data-key="' + key + '"]').classList.add('changed');
     }
-    const replaced = last && records[last] && prior[last].name !== records[last].name;
-    notice(removed ? 'web-02 did not exist last year. Showing Atlas instead. Bergen is still in the inventory.' :
-      replaced ? 'Showing the corresponding ' + records[last].kind.toLowerCase() + ' for this period, ' + records[last].name + '.' :
-      period === 'past' ? 'Last year, Atlas ran in Oslo alone. Nord IT covered it under C-171.' : '');
   };
 }
 
 function play(choice) {
   const example = buildExample(records, choice);
-  notice('');
   trail = [];
   guided = '';
   setView('playing');
-  presets(choice);
-  draw(records, [example.stops.map(stop => stop.key)], {}, null, () => '');
+  draw(records, [example.route], {}, null, () => '');
   player.start(example);
-  if (!document.activeElement.closest('.toolbar')) $('#try').focus({ preventScroll: true });
+  if (!document.activeElement.closest('.toolbar')) {
+    ($('#play-controls').hidden ? $('#customize') : $('#pause')).focus({ preventScroll: true });
+  }
   const {top, bottom} = ui.getBoundingClientRect();
   if (top < 0 || bottom > innerHeight) jump(ui);
 }
-$('#try').onclick = () => player.toggle(() => play(choices[preset.selectedIndex]));
-preset.onchange = () => {
-  if (player.current) play(choices[preset.selectedIndex]);
-};
-$('#example').onclick = () => play(examplesFor(records.atlas)[0]);
 $('#customize').onclick = () => {
   const example = player.current;
   $('#action').value = 'updated';
@@ -321,7 +312,8 @@ function startLab(key, { scroll = true, keep = false, replay = false, customValu
 $('#close-event').onclick = () => {
   trail = lastTrail;
   explore();
-  jump(ui);
+  if (selected()) showRecord();
+  else jump(ui);
 };
 $('#origin').onchange = e => startLab(e.target.value, { scroll: false });
 $('#action').onchange = () => { setupTemplate(); refresh(); };
@@ -445,7 +437,7 @@ function renderPreview(run) {
     '" class="outgoing">' + esc(message) + '</p>' +
     (instruction ? '<p class="instruction">' + instruction + '</p>' : '') + attachments + '</div>';
   const reason = !matched ? 'The subscription excludes this action. Choose a matching action under Subscription & delivery.' :
-    'The webhook has no linked recipient. Try another object or switch to Today to find a route from Bergen.';
+    'The webhook has no linked recipient. Try another object or move forward in time to find a route from Bergen.';
   const source = (key, badge, tone) =>
     '<button class="branch" data-trace="' + key + '" data-tone="' + tone + '" aria-pressed="false">' +
     '<b>' + badge + '</b><span><strong>' + records[key].name + '</strong><small>' +
