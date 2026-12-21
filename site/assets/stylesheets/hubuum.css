@@ -1,5 +1,8 @@
 /* Canonical, unversioned theme for every Hubuum documentation edition.
    Keep selectors compatible with retained Zensical builds. */
+@import url("field.css");
+
+/* Retained Orbit landing templates still depend on these values. */
 :root {
   --body-text-scale: 1.25;
   --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -54,65 +57,130 @@
   --hubuum-tool-hover: #fcf0e0;
   --hubuum-tool-border: #e3c7ac;
   --hubuum-tool-ink: #aa5432;
-  --md-text-font: var(--font);
-  --md-code-font: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --md-text-font: var(--guide-sans);
+  --md-code-font: var(--guide-mono);
 }
-[data-md-color-scheme="default"] {
-  --md-primary-fg-color: var(--accent);
-  --md-primary-fg-color--light: #c45c36;
-  --md-primary-fg-color--dark: #89351f;
-  --md-accent-fg-color: var(--accent);
-  --md-accent-fg-color--transparent: #af45271a;
-  --md-typeset-a-color: var(--accent);
-  --md-default-bg-color: var(--paper);
-  --md-default-fg-color: var(--ink);
-  --md-default-fg-color--light: var(--muted);
-  --md-code-bg-color: #f5e9da;
-  --md-code-fg-color: var(--ink);
+
+/* Use the scheme selected by Zensical. A system media query here would
+   override the reader's choice on older, independently versioned sites. */
+body[data-md-color-scheme] {
+  --md-hue: 164deg;
+  --md-primary-fg-color: var(--guide-link);
+  --md-primary-fg-color--light: var(--guide-link);
+  --md-primary-fg-color--dark: var(--guide-title);
+  --md-accent-fg-color: var(--guide-link);
+  --md-accent-bg-color: var(--guide-paper);
+  --md-accent-fg-color--transparent: var(--guide-hover);
+  --md-typeset-a-color: var(--guide-link);
+  --md-typeset-color: var(--guide-text);
+  --md-default-bg-color: var(--guide-paper);
+  --md-default-bg-color--light: var(--guide-paper);
+  --md-default-bg-color--lighter: var(--guide-desk);
+  --md-default-fg-color: var(--guide-text);
+  --md-default-fg-color--light: var(--guide-muted);
+  --md-default-fg-color--lighter: var(--guide-rule);
+  --md-default-fg-color--lightest: #103b3110;
+  --md-typeset-table-color: var(--guide-rule);
+  --md-typeset-table-color--light: var(--md-default-fg-color--lightest);
+  --md-code-bg-color: var(--guide-desk);
+  --md-code-bg-color--light: var(--guide-desk);
+  --md-code-fg-color: var(--guide-text);
+  --md-code-hl-string-color: #226345;
+  --md-code-hl-number-color: var(--guide-link);
+  --md-code-hl-keyword-color: #245f87;
+  --md-code-hl-function-color: #824067;
+  --md-code-hl-constant-color: #63498e;
+  --md-typeset-mark-color: #ffcc89;
+  --md-footer-bg-color: #103b31;
+  --md-footer-bg-color--dark: #0b322b;
+  --md-footer-fg-color: #fff6e4;
+  --md-footer-fg-color--light: #e0e9df;
+  --md-footer-fg-color--lighter: #c5d8ce;
 }
-[data-md-color-scheme="slate"] {
-  --md-hue: 15;
-  --md-primary-fg-color: var(--dark);
-  --md-primary-fg-color--light: #51322e;
-  --md-primary-fg-color--dark: var(--orbit-night);
-  --md-accent-fg-color: var(--highlight);
-  --md-accent-fg-color--transparent: #ffc36e1a;
-  --md-typeset-a-color: var(--highlight);
-  --md-default-bg-color: var(--orbit-night);
-  --md-default-fg-color: var(--light-ink);
-  --md-default-fg-color--light: var(--hubuum-copy-dark);
-  --md-code-bg-color: #352024;
-  --md-code-fg-color: var(--light-ink);
+@media screen {
+  body[data-md-color-scheme="slate"] {
+    --md-default-fg-color--lightest: #cbe5d316;
+    --md-code-hl-string-color: #9ad9b1;
+    --md-code-hl-keyword-color: #9fcff3;
+    --md-code-hl-function-color: #f4b5cf;
+    --md-code-hl-constant-color: #d0b7ff;
+    --md-typeset-mark-color: #68401d;
+  }
 }
-.md-header, .md-tabs, .md-banner {
-  background-color: var(--orbit-night);
-  color: var(--light-ink);
+
+.md-header {
+  background: var(--guide-sky);
+  color: var(--guide-title);
+  box-shadow: 0 1px var(--guide-rule);
 }
-.md-search__form { background-color: #ffffff12; }
-.md-search__input::placeholder { color: var(--hubuum-copy-dark); }
-.md-typeset {
-  font-size: 0.85rem;
-  line-height: 1.7;
+.md-header__topic:first-child { font-size: 1.08rem; letter-spacing: -.045em; }
+.md-header__button.md-logo svg.lucide-network {
+  height: 1.42rem;
+  stroke: transparent;
+  background: url("../field-guide/mark.svg") center / contain no-repeat;
 }
+.md-overlay { background: #061c1880; }
+.md-tabs, .md-banner, .md-footer {
+  background: #0b322b;
+  color: #fff6e4;
+}
+.md-tabs__link { font-size: .75rem; opacity: .9; }
+.md-tabs__item--active { border-bottom: .16rem solid #ff935a; }
+.md-tabs__item--active .md-tabs__link { color: #ffbd90; }
+.md-tabs__link:focus-visible { outline-color: #ffbd90; }
+.md-banner__inner.md-typeset { margin-block: .3rem; font-size: .74rem; text-align: center; }
+.md-footer {
+  --md-default-fg-color: #fff6e4;
+  --md-default-fg-color--light: #c5d8ce;
+  --md-accent-fg-color: #ffbd90;
+}
+.md-footer-meta { background: #092922; }
+.md-search__button, .md-search__form {
+  color: var(--guide-title);
+  background-color: var(--guide-paper);
+  box-shadow: inset 0 0 0 1px var(--guide-rule);
+  border-radius: .2rem;
+}
+.md-search__button::after { color: var(--guide-text); background: var(--guide-desk); }
+.md-search__button:is(:hover, :focus) { color: var(--guide-title); background: var(--guide-hover); }
+.md-search__input::placeholder { color: var(--guide-muted); }
+.md-nav__title, .md-typeset table:not([class]) th {
+  font: 600 .63rem/1.5 var(--guide-mono);
+  text-transform: uppercase;
+  letter-spacing: .075em;
+  color: var(--guide-title);
+}
+.md-nav__link:is(:focus-visible, :hover), .md-nav__link--active {
+  color: var(--guide-link);
+}
+.md-typeset { font-size: .85rem; line-height: 1.65; }
+.md-typeset :is(h1, h2) {
+  color: var(--guide-title);
+  font-family: var(--guide-serif);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -.04em;
+}
+.md-typeset h1 { font-size: clamp(2rem, 4vw, 2.8rem); margin-bottom: .65em; }
+.md-typeset h2 { font-size: clamp(1.45rem, 2.8vw, 1.85rem); margin: 1.3em 0 .6em; }
+.md-typeset h3 { color: var(--guide-title); letter-spacing: -.02em; }
+.md-typeset a { text-underline-offset: .16em; }
+.md-typeset a:hover { text-decoration-thickness: .1em; }
+.md-typeset .grid.cards > ul > li {
+  border-radius: .2rem;
+  background: var(--guide-paper);
+  border: 1px solid var(--guide-rule);
+  border-top: .18rem solid var(--guide-tab);
+}
+.md-typeset .grid.cards > ul > li:hover { border-top-color: var(--guide-signal); }
+.md-typeset pre > code { border-inline-start: 3px solid var(--guide-signal); }
+.md-clipboard, .md-code__button { color: var(--guide-muted); }
+.md-typeset .md-content__button svg { opacity: .8; }
+.md-typeset table:not([class]) th { background: var(--guide-desk); }
 
 /* Give reference pages more room without widening prose-only guides. */
-body:has(.md-content table) .md-grid {
+:where(body:has(.md-content table)) .md-grid {
   max-width: 80rem;
-}
-
-.md-typeset h1,
-.md-typeset h2 {
-  font-weight: 650;
-  letter-spacing: -0.025em;
-}
-
-.md-typeset h1 {
-  color: var(--md-default-fg-color);
-}
-
-.md-typeset .grid.cards > ul > li {
-  border-radius: 0.4rem;
-  border-top: 0.2rem solid var(--md-primary-fg-color);
 }
 
 .md-typeset table:not([class]) {
@@ -175,18 +243,10 @@ body:has(.md-content table) .md-grid {
   text-decoration: underline;
 }
 
-/* Zensical's modern search trigger uses body colours unless set explicitly. */
-.md-search__button {
-  color: var(--light-ink);
-  background-color: #ffffff12;
-}
-.md-search__button:hover,
-.md-search__button:focus {
-  color: var(--light-ink);
-  background-color: #ffffff20;
-}
-.md-search__button::before { background-color: var(--light-ink); }
-.md-search__button::after {
-  color: var(--light-ink);
-  background-color: #00000040;
+@media (max-width: 38em) {
+  .md-header__topic:first-child { font-size: .88rem; }
+  .md-banner__inner.md-typeset { font-size: .65rem; }
+  .md-banner .hubuum-ecosystem { gap: .25rem .7rem; }
+  .md-banner label { margin-inline-start: .45rem; }
+  .md-banner select { margin-inline: .1rem; }
 }

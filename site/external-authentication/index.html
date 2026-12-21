@@ -3,6 +3,7 @@
 <html lang="en" class="no-js">
   <head>
     
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
@@ -13,7 +14,7 @@
         <link rel="canonical" href="https://hubuum.github.io/external-authentication/">
       
       
-        <link rel="prev" href="../get-started/">
+        <link rel="prev" href="../observatory/">
       
       
         <link rel="next" href="../community/">
@@ -22,9 +23,12 @@
         
       
       
-      <link rel="icon" href="../assets/landing/favicon-orbit.svg">
+      <link rel="icon" href="../assets/field-guide/mark.svg">
       <meta name="generator" content="zensical-0.0.64">
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fff1d7">
+
     
       
         <title>External authentication - Hubuum</title>
@@ -52,7 +56,9 @@
       
     
     
-      <link rel="stylesheet" href="https://hubuum.github.io/assets/stylesheets/hubuum.css">
+      <link rel="stylesheet" href="../assets/stylesheets/hubuum.css">
+    
+      <link rel="stylesheet" href="../assets/field-guide/docs.css">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -86,30 +92,6 @@
     </div>
     <div data-md-component="announce">
       
-        <aside class="md-banner">
-          <div class="md-banner__inner md-grid md-typeset">
-            
-            
-  <nav class="hubuum-ecosystem" aria-label="Hubuum projects">
-    <a href="https://hubuum.github.io/"><strong>Hubuum</strong></a>
-    
-      <a href="https://hubuum.github.io/hubuum/">Server</a>
-    
-      <a href="https://hubuum.github.io/hubuum-frontend/">Frontend</a>
-    
-      <a href="https://hubuum.github.io/hubuum-cli/">CLI</a>
-    
-      <a href="https://hubuum.github.io/hubuum-client-rust/">Rust client</a>
-    
-      <a href="https://hubuum.github.io/hubuum-client-python/">Python client</a>
-    
-  </nav>
-  
-
-          </div>
-          
-        </aside>
-      
     </div>
     
     
@@ -121,8 +103,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="./.." title="Hubuum" class="md-header__button md-logo" aria-label="Hubuum" data-md-component="logo">
       
-  
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-network" viewBox="0 0 24 24"><rect width="6" height="6" x="16" y="16" rx="1"/><rect width="6" height="6" x="2" y="16" rx="1"/><rect width="6" height="6" x="9" y="2" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3M12 12V8"/></svg>
+  <img src="../assets/field-guide/mark.svg" alt="Hubuum">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer" aria-label="Navigation">
@@ -147,33 +128,54 @@
     </div>
     
       
-        <form class="md-header__option" data-md-component="palette">
-  
-    
-    
-    
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="deep-orange"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
-    
-      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
-      </label>
-    
-  
-    
-    
-    
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="deep-orange"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
-    
-      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-      </label>
-    
-  
-</form>
+        <label class="appearance" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <g class="system"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-4 0h8"/></g>
+    <g class="light"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
+    <path class="dark" d="M20.8 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z"/>
+  </svg>
+  <select aria-label="Appearance">
+    <option value="system">Use system theme</option>
+    <option value="light">Light</option>
+    <option value="dark">Dark</option>
+  </select>
+</label>
       
     
     
-      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+      
+<script>
+(() => {
+  const menu = document.querySelector('.appearance');
+  const select = menu.querySelector('select');
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const key = 'hubuum-appearance';
+  function apply() {
+    const mode = select.value;
+    const dark = mode === 'system' ? system.matches : mode === 'dark';
+    document.body.dataset.mdColorScheme = dark ? 'slate' : 'default';
+    document.documentElement.style.colorScheme = mode === 'system' ? '' : 'only ' + mode;
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#102e28' : '#fff1d7';
+    menu.dataset.mode = mode;
+    menu.title = 'Appearance · ' + select.selectedOptions[0].text;
+  }
+  function restore() {
+    let mode;
+    try { mode = localStorage.getItem(key); } catch {}
+    select.value = ['light', 'dark'].includes(mode) ? mode : 'system';
+    apply();
+  }
+  select.addEventListener('change', () => {
+    apply();
+    try { localStorage.setItem(key, select.value); } catch {}
+  });
+  system.addEventListener('change', apply);
+  window.addEventListener('storage', event => { if (event.key === key) restore(); });
+  window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+  restore();
+  menu.hidden = false;
+})();
+</script>
     
     
     
@@ -220,7 +222,7 @@
       <a href="./.." class="md-tabs__link">
         
   
-  Welcome
+  Field guide
 
       </a>
     </li>
@@ -253,6 +255,22 @@
         
   
   Get started
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../observatory/" class="md-tabs__link">
+        
+  
+  Observatory example
 
       </a>
     </li>
@@ -302,6 +320,8 @@
     
     <div class="md-container" data-md-component="container">
       
+  
+
       
         
       
@@ -323,8 +343,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="./.." title="Hubuum" class="md-nav__button md-logo" aria-label="Hubuum" data-md-component="logo">
       
-  
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-network" viewBox="0 0 24 24"><rect width="6" height="6" x="16" y="16" rx="1"/><rect width="6" height="6" x="2" y="16" rx="1"/><rect width="6" height="6" x="9" y="2" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3M12 12V8"/></svg>
+  <img src="../assets/field-guide/mark.svg" alt="Hubuum">
 
     </a>
     Hubuum
@@ -358,7 +377,7 @@
   <span class="md-ellipsis">
     
   
-  Welcome
+  Field guide
 
     
   </span>
@@ -411,6 +430,32 @@
     
   
   Get started
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../observatory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Observatory example
 
     
   </span>
@@ -692,6 +737,8 @@
               
               <article class="md-content__inner md-typeset">
                 
+  
+    
                   
   
     <a href="https://github.com/hubuum/hubuum.github.io/edit/main/docs/external-authentication.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
@@ -877,6 +924,8 @@ synthetic OAuth exercise the protocol without using a personal GitHub account.</
 
 
                 
+  
+
               </article>
             </div>
           
@@ -892,6 +941,21 @@ synthetic OAuth exercise the protocol without using a personal GitHub account.</
         
       </main>
       
+  <nav class="hubuum-ecosystem guide-projects" aria-label="Hubuum projects">
+    <a href="../index.html"><strong>Hubuum</strong></a>
+    
+      <a href="https://hubuum.github.io/hubuum/">Server</a>
+    
+      <a href="https://hubuum.github.io/hubuum-frontend/">Frontend</a>
+    
+      <a href="https://hubuum.github.io/hubuum-cli/">CLI</a>
+    
+      <a href="https://hubuum.github.io/hubuum-client-rust/">Rust client</a>
+    
+      <a href="https://hubuum.github.io/hubuum-client-python/">Python client</a>
+    
+  </nav>
+  
         <footer class="md-footer">
   
     
@@ -899,7 +963,7 @@ synthetic OAuth exercise the protocol without using a personal GitHub account.</
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../get-started/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Get started">
+          <a href="../observatory/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Observatory example">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
@@ -909,7 +973,7 @@ synthetic OAuth exercise the protocol without using a personal GitHub account.</
                 Previous
               </span>
               <div class="md-ellipsis">
-                Get started
+                Observatory example
               </div>
             </div>
           </a>
@@ -954,6 +1018,7 @@ synthetic OAuth exercise the protocol without using a personal GitHub account.</
   </div>
 </footer>
       
+
     </div>
     <div class="md-dialog" data-md-component="dialog">
       <div class="md-dialog__inner md-typeset"></div>

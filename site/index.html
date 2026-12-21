@@ -13,6 +13,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>Hubuum — Open-source inventory and configuration database</title>
   <meta name="description" content="Hubuum is an open-source inventory and configuration management database (CMDB). Define your own records, connect them and explore their history.">
   <meta name="theme-color" content="#fff1d7">
@@ -24,6 +25,7 @@
   <meta property="og:image" content="https://hubuum.github.io/assets/field-guide/observatory-rim.jpg">
   <meta property="og:image:alt" content="A radio telescope on a mountain ridge above the fjord">
   <link rel="icon" href="./assets/field-guide/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/stylesheets/field.css">
   <link rel="stylesheet" href="./assets/field-guide/guide.css">
   
   <script type="module" src="./assets/field-guide/guide.js"></script>
@@ -46,8 +48,53 @@
         <a href="#model">Explore inventory</a>
         <a href="#automation">Automation</a>
         <a href="./demo/">Demo</a>
-        <a href="https://hubuum.github.io/hubuum/">Docs <span class="external" aria-hidden="true">↗</span></a>
+        <a href="./get-started/">Docs</a>
       </nav>
+      <label class="appearance" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <g class="system"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-4 0h8"/></g>
+    <g class="light"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
+    <path class="dark" d="M20.8 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z"/>
+  </svg>
+  <select aria-label="Appearance">
+    <option value="system">Use system theme</option>
+    <option value="light">Light</option>
+    <option value="dark">Dark</option>
+  </select>
+</label>
+      
+<script>
+(() => {
+  const menu = document.querySelector('.appearance');
+  const select = menu.querySelector('select');
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const key = 'hubuum-appearance';
+  function apply() {
+    const mode = select.value;
+    const dark = mode === 'system' ? system.matches : mode === 'dark';
+    document.body.dataset.mdColorScheme = dark ? 'slate' : 'default';
+    document.documentElement.style.colorScheme = mode === 'system' ? '' : 'only ' + mode;
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#102e28' : '#fff1d7';
+    menu.dataset.mode = mode;
+    menu.title = 'Appearance · ' + select.selectedOptions[0].text;
+  }
+  function restore() {
+    let mode;
+    try { mode = localStorage.getItem(key); } catch {}
+    select.value = ['light', 'dark'].includes(mode) ? mode : 'system';
+    apply();
+  }
+  select.addEventListener('change', () => {
+    apply();
+    try { localStorage.setItem(key, select.value); } catch {}
+  });
+  system.addEventListener('change', apply);
+  window.addEventListener('storage', event => { if (event.key === key) restore(); });
+  window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+  restore();
+  menu.hidden = false;
+})();
+</script>
       <a class="run" href="https://hubuum.github.io/hubuum/v0.0.25/getting-started/first-server/">Run Hubuum <span class="external" aria-hidden="true">↗</span></a>
       <details class="menu">
         <summary>Menu</summary>
@@ -55,7 +102,7 @@
           <a href="#model">Explore inventory</a>
           <a href="#automation">Automation</a>
           <a href="./demo/">Interactive demo</a>
-          <a href="https://hubuum.github.io/hubuum/">Documentation <span class="external" aria-hidden="true">↗</span></a>
+          <a href="./get-started/">Documentation</a>
           <a href="https://hubuum.github.io/hubuum/v0.0.25/getting-started/first-server/">Run Hubuum <span class="external" aria-hidden="true">↗</span></a>
         </nav>
       </details>
@@ -153,7 +200,7 @@
           <p>Define your own <strong>classes</strong> and link <strong>objects</strong> across systems. Each class can use JSON Schema or free-form JSON.</p>
           <div class="model-links">
             <a class="text-link open-demo" href="./demo/">Explore in the demo <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h19m-7-7 7 7-7 7"/></svg></a>
-            <a class="text-link" href="https://hubuum.github.io/hubuum/v0.0.25/concepts/">About the data model <span class="external" aria-hidden="true">↗</span></a>
+            <a class="text-link" href="./observatory/">About the data model <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h19m-7-7 7 7-7 7"/></svg></a>
           </div>
         </div>
         
@@ -201,7 +248,7 @@
     </section>
 
     
-    <section class="closing">
+    <section class="closing" id="connect">
       <img loading="lazy" src="./assets/field-guide/fjord.jpg" width="1774" height="887" alt="Across the fjord, a research vessel passes the observatory.">
       <div class="wrap">
         <h2>What would <em>you connect?</em></h2>

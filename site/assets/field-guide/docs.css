@@ -1,0 +1,104 @@
+/* The unversioned guide has a flat navigation and illustrated chapter openers. */
+.md-header__topic:first-child .md-ellipsis {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -.07em;
+  text-transform: lowercase;
+}
+.md-header__topic:first-child::after {
+  content: 'Documentation';
+  font: .78rem/1.5 var(--guide-sans);
+  letter-spacing: normal;
+  margin-inline-start: 1rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 1px solid var(--guide-rule);
+  align-self: center;
+}
+.md-header__button.md-logo img { height: 1.55rem; }
+.md-header__inner { min-height: 3.2rem; }
+.md-header__title { margin-inline-start: 0; }
+.md-header .appearance { margin-right: .5rem; }
+.md-grid { max-width: 59rem; }
+/* Leave the drawer in the same stacking context as Zensical's overlay. */
+.md-main, .md-main__inner { position: relative; }
+.md-main::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  background: url(contours.svg) no-repeat 110% 10% / 40rem;
+  opacity: .09;
+  mask-image: linear-gradient(90deg, transparent 55%, black);
+}
+[data-md-color-scheme="slate"] .md-main::before { filter: brightness(2.3); }
+.guide-cover {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #ffedcd;
+  border-bottom: 1px solid var(--guide-rule);
+}
+.guide-cover .md-grid { padding: clamp(1.45rem, 3.4vw, 2.8rem) 1rem; }
+.guide-cover img {
+  position: absolute;
+  height: 114%;
+  width: auto;
+  right: 0;
+  bottom: -10%;
+  z-index: -1;
+  mask-image: linear-gradient(90deg, transparent, black 40%);
+}
+.guide-cover p {
+  display: flex;
+  align-items: center;
+  gap: .65em;
+  margin: 0;
+  font: 600 .65rem/1.4 var(--guide-mono);
+  text-transform: uppercase;
+  letter-spacing: .085em;
+  color: var(--guide-link);
+}
+.guide-cover p::before {
+  content: '';
+  width: .75em;
+  height: .75em;
+  background: var(--guide-signal);
+  border-radius: 50%;
+}
+.guide-cover h1 {
+  margin: .23em 0 0;
+  font: 400 clamp(2.45rem, 5.4vw, 4rem)/1 var(--guide-serif);
+  letter-spacing: -.055em;
+  color: var(--guide-title);
+  scroll-margin-top: 6rem;
+}
+.guide-projects { background: #103b31; color: #fff6e4; padding: 1.25rem 1rem; font-size: .8rem; }
+@media screen {
+  [data-md-color-scheme="slate"] .guide-cover { background: var(--guide-sky); }
+  [data-md-color-scheme="slate"] .guide-cover img { opacity: .78; }
+}
+@media (min-width: 76.25em) {
+  .md-grid { width: calc(89% + 2rem); }
+  .md-sidebar--primary { display: none; }
+  .md-sidebar--secondary { margin-inline-start: 2rem; }
+  .md-header--lifted ~ .md-container .md-typeset :target { --md-scroll-margin: 6.8rem; }
+}
+@media (max-width: 76.24em) {
+  .md-header__inner { min-height: 2.9rem; }
+  .md-header__title { margin-inline-start: .4rem; }
+}
+@media (max-width: 50em) {
+  .guide-cover img { right: -1rem; mask-image: linear-gradient(90deg, transparent 26%, black 70%); }
+}
+@media (max-width: 38em) {
+  .md-header__topic:first-child::after { display: none; }
+  .guide-cover h1 { font-size: clamp(1.75rem, 8.3vw, 2.4rem); max-width: 62%; }
+  .guide-cover p { font-size: .56rem; max-width: 65%; }
+  .guide-cover img {
+    width: 77%;
+    height: auto;
+    bottom: 0;
+    mask-image: linear-gradient(90deg, transparent 32%, black 69%), linear-gradient(transparent, black 11%);
+    mask-composite: intersect;
+  }
+}
