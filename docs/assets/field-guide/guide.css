@@ -2,20 +2,15 @@
   --pine: #103b31;
   --deep: #0b322b;
   --paper: #fff6e4;
-  --ink: #21473d;
-  --signal: #e6601f;
-  --rust: #a43d16;
   --peach: #ffb57d;
-  --rule: rgb(16 59 49 / 24%);
-  --serif: Georgia, 'Times New Roman', serif;
-  --mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --serif: var(--guide-serif);
+  --mono: var(--guide-mono);
   --space: clamp(4.5rem, 8vw, 9rem);
   --size: clamp(1.05rem, 1.45vw, 1.32rem);
-  color: var(--pine);
-  background: var(--paper);
-  font: 100%/1.5 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font: 100%/1.5 var(--guide-sans);
   -webkit-font-smoothing: antialiased;
 }
+body { color: var(--guide-title); background: var(--guide-paper); }
 * { box-sizing: border-box; }
 body, h1, h2, h3, p, dl, dd { margin: 0; }
 [hidden] { display: none !important; }
@@ -46,12 +41,12 @@ button:disabled { opacity: .52; cursor: default; }
 }
 .button:hover { background: #22594b; }
 .text-link { gap: .45em; text-decoration: underline; text-underline-offset: .25em; }
-.text-link:hover { color: var(--rust); }
-.skip { position: absolute; top: -100%; left: 1rem; background: var(--paper); padding: .8rem; z-index: 10; }
+.text-link:hover { color: var(--guide-link); }
+.skip { position: absolute; top: -100%; left: 1rem; background: var(--guide-paper); padding: .8rem; z-index: 10; }
 .skip:focus { top: 1rem; }
 
 /* The masthead and each painting share one stretch of pale sky. */
-.mast { background: #fff1d7; position: relative; z-index: 2; border-bottom: 1px solid var(--rule); }
+.mast { background: var(--guide-sky); position: relative; z-index: 2; border-bottom: 1px solid var(--guide-rule); }
 .mast .wrap, footer .wrap, nav, .brand { display: flex; align-items: center; }
 .mast .wrap { min-height: clamp(72px, 6.45vw, 94px); gap: clamp(1.5rem, 2.5vw, 3rem); }
 .brand {
@@ -67,17 +62,17 @@ button:disabled { opacity: .52; cursor: default; }
   line-height: 1.3;
   max-width: 26ch;
   padding-left: 1.4rem;
-  border-left: 1px solid var(--rule);
+  border-left: 1px solid var(--guide-rule);
 }
 nav { gap: clamp(1.25rem, 2.3vw, 2.8rem); font-size: clamp(.9375rem, 1.15vw, 1.125rem); }
 nav a { white-space: nowrap; padding-block: .7rem; }
 nav a:hover { text-decoration: underline; text-underline-offset: .3em; }
 .mast .wrap > nav { margin-left: auto; }
-.run { font-size: 1rem; padding: .55em 1em; color: var(--pine); border: 1px solid; background: transparent; }
-.run:hover, .reset:hover:enabled { color: var(--paper); background: var(--pine); }
+.run { font-size: 1rem; white-space: nowrap; padding: .55em 1em; color: var(--guide-title); border: 1px solid; background: transparent; }
+.run:hover, .reset:hover:enabled { color: var(--guide-paper); background: var(--guide-title); }
 .menu { display: none; }
 .panorama {
-  background: linear-gradient(#fff1d7, #fbe6c5 30%);
+  background: linear-gradient(var(--guide-sky), #fbe6c5 30%);
   position: relative;
   isolation: isolate;
   min-height: max(32rem, 50vw);
@@ -111,7 +106,7 @@ nav a:hover { text-decoration: underline; text-underline-offset: .3em; }
   width: .74em;
   height: .74em;
   border-radius: 50%;
-  background: var(--signal);
+  background: var(--guide-signal);
   flex: none;
 }
 h1, h2, h3 { font-family: var(--serif); font-weight: 400; }
@@ -156,8 +151,8 @@ h1 em, .copy h2 em { display: block; }
 
 /* The open guide. */
 .chapter { padding-block: var(--space); position: relative; }
-.chapter .label { color: var(--rust); }
-#model { background: #f6ead2; isolation: isolate; }
+.chapter .label { color: var(--guide-link); }
+#model { background: var(--guide-desk); isolation: isolate; }
 #model::before, #automation::before {
   content: '';
   position: absolute;
@@ -175,9 +170,9 @@ h1 em, .copy h2 em { display: block; }
 .words { align-self: end; }
 .model-note {
   align-self: start;
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--guide-rule);
   padding-top: 1.35rem;
-  color: var(--ink);
+  color: var(--guide-text);
   font-size: clamp(.95rem, 1.24vw, 1.12rem);
   line-height: 1.55;
 }
@@ -197,14 +192,14 @@ h1 em, .copy h2 em { display: block; }
 .sentence button, .record dd button {
   letter-spacing: inherit;
   white-space: nowrap;
-  color: var(--rust);
+  color: var(--guide-link);
   text-decoration: underline;
   text-decoration-thickness: .028em;
   text-underline-offset: .105em;
 }
 .record dd button { text-underline-offset: .2em; text-decoration-thickness: 1px; }
-:is(.sentence, .record dd) button:is(:hover, :focus-visible) { color: var(--pine); background: #ffdfb6; }
-.hint { color: var(--ink); font-size: var(--size); text-wrap: pretty; }
+:is(.sentence, .record dd) button:is(:hover, :focus-visible) { color: var(--guide-title); background: var(--guide-hover); }
+.hint { color: var(--guide-text); font-size: var(--size); text-wrap: pretty; }
 .sentence-tools { display: flex; align-items: center; justify-content: space-between; gap: .8rem; font-size: clamp(.94rem, 1.2vw, 1.12rem); }
 .reset { display: inline-flex; align-items: center; gap: .5em; flex-shrink: 0; padding: .45em .85em; border: 1px solid; border-radius: 4px; min-height: 44px; }
 .reset span { font: 1.25em/1 Arial, sans-serif; }
@@ -229,26 +224,26 @@ h1 em, .copy h2 em { display: block; }
   font-weight: 600;
   border-radius: 6px 6px 0 0;
   color: #e3ecdb;
-  background: #31564b;
+  background: var(--guide-tab);
 }
 .files button:hover { background: var(--pine); }
-.files button[aria-pressed=true] { background: var(--paper); color: var(--pine); box-shadow: inset 0 4px var(--signal); }
+.files button[aria-pressed=true] { background: var(--guide-paper); color: var(--guide-title); box-shadow: inset 0 4px var(--guide-signal); }
 .record {
   position: relative;
   padding: clamp(1.6rem, 3.2vw, 3.5rem);
-  background: var(--paper);
+  background: var(--guide-paper);
   border-radius: 0 0 4px 4px;
   box-shadow: 0 1px 2px #37200825, 0 9px 0 -3px #eee0bf, 0 10px 2px -3px #51360630, 0 19px 32px #42260d18;
 }
 .folio { display: flex; align-items: center; justify-content: space-between; font-weight: 500; }
-.folio span { color: var(--rust); }
+.folio span { color: var(--guide-link); }
 .record h3 { font-size: clamp(2.1rem, 3.45vw, 3.8rem); letter-spacing: -.05em; line-height: 1.1; margin: .25em 0 .5em; }
 dl div, .timeline label, .timeline div, .ticket, .stub { display: flex; align-items: center; justify-content: space-between; gap: .6em; }
-.record dl div { border-top: 1px solid var(--rule); padding-block: .57em; font-size: clamp(.98rem, 1.35vw, 1.3rem); }
+.record dl div { border-top: 1px solid var(--guide-rule); padding-block: .57em; font-size: clamp(.98rem, 1.35vw, 1.3rem); }
 dd { font-weight: 600; text-align: right; }
 .timeline { border-top: 1px solid; margin-top: 1.1rem; padding-top: 1.3rem; font-size: .95rem; }
-.timeline output { color: var(--rust); font-weight: 600; }
-.timeline input { display: block; width: 100%; height: 36px; margin: .2rem 0 0; accent-color: var(--pine); }
+.timeline output { color: var(--guide-link); font-weight: 600; }
+.timeline input { display: block; width: 100%; height: 36px; margin: .2rem 0 0; accent-color: var(--guide-title); }
 .timeline input:focus-visible { outline-offset: -2px; }
 .timeline div { font: .825rem/1.4 var(--mono); }
 
@@ -314,6 +309,41 @@ footer .wrap { gap: 2rem; flex-wrap: wrap; justify-content: space-between; }
 footer .brand { font-size: 1.75rem; }
 footer nav { font-size: 1rem; gap: 1.5rem; flex-wrap: wrap; }
 
+/* Keep the painted scenes and printed receipt distinct from the night desk. */
+@media screen {
+  [data-md-color-scheme="slate"] {
+    .panorama, .closing { background: var(--guide-sky); }
+    .art { mask-image: linear-gradient(transparent, black 12%); }
+    .art::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #102e28 3%, #102e28ed 29%, #102e28ba 46%, transparent 72%),
+                  linear-gradient(#102e2855, #0b211d33);
+    }
+    /* Fade the painting itself. The text always sits on the dark sky,
+       even when WebKit composites the image separately. */
+    .closing img {
+      mask-image: linear-gradient(transparent 15%, #0001 45%, #0003 58%, #000c 96%);
+    }
+    .intro, .panorama noscript p { color: var(--guide-text); }
+    .button { background: var(--peach); color: var(--pine); }
+    .button:hover { background: var(--paper); }
+    #model::before { filter: brightness(2.4); }
+    .record { box-shadow: 0 8px 0 -3px #29443c, 0 16px 30px #0003; }
+    #automation { background: #0a1f1c; }
+    .simulator :is(input, select, textarea) { background: #1e3c35; color: var(--guide-text); border: 1px solid var(--guide-rule); }
+  }
+}
+@media screen and (max-width: 760px) {
+  [data-md-color-scheme="slate"] .art::after {
+    background: linear-gradient(#102e28, #102e2840 28%, #102e2822);
+  }
+}
+@media (max-width: 580px), (min-width: 991px) and (max-width: 1199px) {
+  .mast .descriptor { display: none; }
+}
+
 @media (min-width: 1800px) {
   .panorama .wrap { padding-top: 8vw; }
 }
@@ -329,13 +359,14 @@ footer nav { font-size: 1rem; gap: 1.5rem; flex-wrap: wrap; }
 }
 @media (max-width: 990px) {
   .mast .wrap > nav, .run { display: none; }
-  .menu { display: block; margin-left: auto; }
-  .menu summary { padding: .65rem 0 .65rem 1rem; list-style: none; }
+  .mast .appearance { margin-left: auto; }
+  .menu { display: block; }
+  .menu summary { padding: .65rem 0; list-style: none; }
   .menu summary::-webkit-details-marker { display: none; }
   .menu summary::after { content: '+'; padding-left: .45em; }
   .menu[open] summary::after { content: '−'; }
-  .menu nav { display: grid; gap: 0; position: absolute; inset: 100% 0 auto; padding: .75rem 5.5% 1.5rem; background: #fff1d7; box-shadow: 0 12px 16px #44340421; }
-  .menu a { border-top: 1px solid var(--rule); }
+  .menu nav { display: grid; gap: 0; position: absolute; inset: 100% 0 auto; padding: .75rem 5.5% 1.5rem; background: var(--guide-sky); box-shadow: 0 12px 16px #44340421; }
+  .menu a { border-top: 1px solid var(--guide-rule); }
   .route .wrap { justify-content: space-between; }
   .route .arrow { width: 1.8rem; }
   .story-copy { width: 51%; }
@@ -398,7 +429,6 @@ footer nav { font-size: 1rem; gap: 1.5rem; flex-wrap: wrap; }
 @media (max-width: 480px) {
   .mast .wrap { gap: .65rem; }
   .mast .brand { font-size: 1.37rem; }
-  .descriptor { font-size: .72rem; padding-left: .65rem; }
   .menu summary { padding-left: 0; font-size: .9rem; white-space: nowrap; }
   .route button { letter-spacing: -.04em; }
   .route button span { letter-spacing: -.018em; }
@@ -408,10 +438,8 @@ footer nav { font-size: 1rem; gap: 1.5rem; flex-wrap: wrap; }
   .actions { flex-direction: column; gap: .8rem; }
 }
 @media (max-width: 370px) {
-  .mast .wrap { position: relative; flex-wrap: wrap; align-content: center; gap: .2rem; min-height: 84px; }
+  .mast .wrap { gap: .5rem; }
   .mast .brand { font-size: 1.45rem; }
-  .descriptor { order: 1; min-width: 100%; font-size: .735rem; padding-left: 0; border: 0; }
-  .menu nav { padding-inline: 5.5vw; inset-inline: -5.5vw; }
   .menu summary { padding: .4rem 0; }
   .intro { min-height: 5.92em; }
   .route button { font-size: .835rem; }

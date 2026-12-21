@@ -6,10 +6,13 @@ repo_url = "https://github.com/hubuum/hubuum.github.io"
 repo_name = "hubuum/hubuum.github.io"
 edit_uri = "edit/main/docs/"
 docs_dir = "docs"
+# This site publishes the canonical file. Use its local copy for previews too.
+extra_css = ["assets/stylesheets/hubuum.css", "assets/field-guide/docs.css"]
 nav = [
-  { "Welcome" = "index.md" },
+  { "Field guide" = "index.md" },
   { "Interactive demo" = "demo.md" },
   { "Get started" = "get-started.md" },
+  { "Observatory example" = "observatory.md" },
   { "External authentication" = "external-authentication.md" },
   { "Community" = "community.md" },
 ]
@@ -17,7 +20,8 @@ nav = [
 [project.theme]
 # Normal page loads support the standalone homepage and the documentation shell.
 features = ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.path", "navigation.top", "navigation.footer", "content.action.edit", "content.code.copy", "toc.follow"]
-favicon = "assets/landing/favicon-orbit.svg"
+favicon = "assets/field-guide/mark.svg"
+logo = "assets/field-guide/mark.svg"
 
 [tool.hubuum_docs]
 versioned = false

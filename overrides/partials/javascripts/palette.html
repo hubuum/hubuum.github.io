@@ -1,0 +1,33 @@
+{# Run in the masthead before the first illustration or article paints. #}
+<script>
+(() => {
+  const menu = document.querySelector('.appearance');
+  const select = menu.querySelector('select');
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const key = 'hubuum-appearance';
+  function apply() {
+    const mode = select.value;
+    const dark = mode === 'system' ? system.matches : mode === 'dark';
+    document.body.dataset.mdColorScheme = dark ? 'slate' : 'default';
+    document.documentElement.style.colorScheme = mode === 'system' ? '' : 'only ' + mode;
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#102e28' : '#fff1d7';
+    menu.dataset.mode = mode;
+    menu.title = 'Appearance · ' + select.selectedOptions[0].text;
+  }
+  function restore() {
+    let mode;
+    try { mode = localStorage.getItem(key); } catch {}
+    select.value = ['light', 'dark'].includes(mode) ? mode : 'system';
+    apply();
+  }
+  select.addEventListener('change', () => {
+    apply();
+    try { localStorage.setItem(key, select.value); } catch {}
+  });
+  system.addEventListener('change', apply);
+  window.addEventListener('storage', event => { if (event.key === key) restore(); });
+  window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+  restore();
+  menu.hidden = false;
+})();
+</script>

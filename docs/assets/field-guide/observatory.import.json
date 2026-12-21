@@ -1,0 +1,332 @@
+{
+  "version": 2,
+  "dry_run": true,
+  "mode": {
+    "atomicity": "strict",
+    "collision_policy": "abort",
+    "permission_policy": "abort"
+  },
+  "graph": {
+    "collections": [
+      {
+        "ref": "collection:observatory",
+        "name": "observatory",
+        "description": "Observatory example inventory"
+      }
+    ],
+    "classes": [
+      {
+        "ref": "class:Equipment",
+        "name": "Equipment",
+        "description": "Equipment register",
+        "collection_ref": "collection:observatory",
+        "validate_schema": true,
+        "json_schema": {
+          "type": "object",
+          "required": [
+            "status",
+            "asset"
+          ],
+          "properties": {
+            "status": {
+              "type": "string"
+            },
+            "asset": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "ref": "class:Contract",
+        "name": "Contract",
+        "description": "Hubuum",
+        "collection_ref": "collection:observatory",
+        "validate_schema": true,
+        "json_schema": {
+          "type": "object",
+          "required": [
+            "status",
+            "number",
+            "coverage"
+          ],
+          "properties": {
+            "status": {
+              "type": "string"
+            },
+            "number": {
+              "type": "string"
+            },
+            "coverage": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "ref": "class:Person",
+        "name": "Person",
+        "description": "Staff directory",
+        "collection_ref": "collection:observatory",
+        "validate_schema": false
+      },
+      {
+        "ref": "class:Group",
+        "name": "Group",
+        "description": "Staff directory",
+        "collection_ref": "collection:observatory",
+        "validate_schema": false
+      },
+      {
+        "ref": "class:Site",
+        "name": "Site",
+        "description": "Site directory",
+        "collection_ref": "collection:observatory",
+        "validate_schema": true,
+        "json_schema": {
+          "type": "object",
+          "required": [
+            "access",
+            "site"
+          ],
+          "properties": {
+            "access": {
+              "type": "string"
+            },
+            "site": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    ],
+    "objects": [
+      {
+        "ref": "object:antenna",
+        "name": "Antenna 07",
+        "description": "Equipment register",
+        "data": {
+          "status": "In service",
+          "asset": "Antenna 07"
+        },
+        "class_ref": "class:Equipment"
+      },
+      {
+        "ref": "object:antenna12",
+        "name": "Antenna 12",
+        "description": "Equipment register",
+        "data": {
+          "status": "In service",
+          "asset": "Antenna 12"
+        },
+        "class_ref": "class:Equipment"
+      },
+      {
+        "ref": "object:contract",
+        "name": "Northstar Care",
+        "description": "Hubuum",
+        "data": {
+          "status": "Active",
+          "number": "NC-814",
+          "coverage": "On-site repairs"
+        },
+        "class_ref": "class:Contract"
+      },
+      {
+        "ref": "object:insurance",
+        "name": "Fjord Mutual",
+        "description": "Hubuum",
+        "data": {
+          "status": "Active",
+          "number": "FM-216",
+          "coverage": "Equipment insurance"
+        },
+        "class_ref": "class:Contract"
+      },
+      {
+        "ref": "object:ingrid",
+        "name": "Ingrid Moen",
+        "description": "Staff directory",
+        "data": {
+          "role": "Contract manager",
+          "email": "ingrid@example.org"
+        },
+        "class_ref": "class:Person"
+      },
+      {
+        "ref": "object:olav",
+        "name": "Olav Strand",
+        "description": "Staff directory",
+        "data": {
+          "role": "Contract manager",
+          "email": "olav@example.org"
+        },
+        "class_ref": "class:Person"
+      },
+      {
+        "ref": "object:field",
+        "name": "Field Ops",
+        "description": "Staff directory",
+        "data": {
+          "coverage": "Weekdays",
+          "channel": "#field-ops"
+        },
+        "class_ref": "class:Group"
+      },
+      {
+        "ref": "object:engineering",
+        "name": "Engineering",
+        "description": "Staff directory",
+        "data": {
+          "coverage": "Weekdays",
+          "channel": "#engineering"
+        },
+        "class_ref": "class:Group"
+      },
+      {
+        "ref": "object:procurement",
+        "name": "Procurement",
+        "description": "Staff directory",
+        "data": {
+          "coverage": "Weekdays",
+          "channel": "#procurement"
+        },
+        "class_ref": "class:Group"
+      },
+      {
+        "ref": "object:north",
+        "name": "North Ridge",
+        "description": "Site directory",
+        "data": {
+          "access": "Open",
+          "site": "North Ridge"
+        },
+        "class_ref": "class:Site"
+      },
+      {
+        "ref": "object:south",
+        "name": "South Ridge",
+        "description": "Site directory",
+        "data": {
+          "access": "Open",
+          "site": "South Ridge"
+        },
+        "class_ref": "class:Site"
+      }
+    ],
+    "class_relations": [
+      {
+        "ref": "class-relation:Equipment:Site",
+        "from_class_ref": "class:Equipment",
+        "to_class_ref": "class:Site"
+      },
+      {
+        "ref": "class-relation:Equipment:Group",
+        "from_class_ref": "class:Equipment",
+        "to_class_ref": "class:Group"
+      },
+      {
+        "ref": "class-relation:Equipment:Contract",
+        "from_class_ref": "class:Equipment",
+        "to_class_ref": "class:Contract"
+      },
+      {
+        "ref": "class-relation:Contract:Person",
+        "from_class_ref": "class:Contract",
+        "to_class_ref": "class:Person"
+      },
+      {
+        "ref": "class-relation:Contract:Group",
+        "from_class_ref": "class:Contract",
+        "to_class_ref": "class:Group"
+      },
+      {
+        "ref": "class-relation:Person:Group",
+        "from_class_ref": "class:Person",
+        "to_class_ref": "class:Group"
+      },
+      {
+        "ref": "class-relation:Group:Site",
+        "from_class_ref": "class:Group",
+        "to_class_ref": "class:Site"
+      }
+    ],
+    "object_relations": [
+      {
+        "ref": "relation:antenna:north",
+        "from_object_ref": "object:antenna",
+        "to_object_ref": "object:north"
+      },
+      {
+        "ref": "relation:antenna:field",
+        "from_object_ref": "object:antenna",
+        "to_object_ref": "object:field"
+      },
+      {
+        "ref": "relation:antenna:contract",
+        "from_object_ref": "object:antenna",
+        "to_object_ref": "object:contract"
+      },
+      {
+        "ref": "relation:antenna:insurance",
+        "from_object_ref": "object:antenna",
+        "to_object_ref": "object:insurance"
+      },
+      {
+        "ref": "relation:antenna12:south",
+        "from_object_ref": "object:antenna12",
+        "to_object_ref": "object:south"
+      },
+      {
+        "ref": "relation:antenna12:engineering",
+        "from_object_ref": "object:antenna12",
+        "to_object_ref": "object:engineering"
+      },
+      {
+        "ref": "relation:antenna12:contract",
+        "from_object_ref": "object:antenna12",
+        "to_object_ref": "object:contract"
+      },
+      {
+        "ref": "relation:contract:ingrid",
+        "from_object_ref": "object:contract",
+        "to_object_ref": "object:ingrid"
+      },
+      {
+        "ref": "relation:contract:procurement",
+        "from_object_ref": "object:contract",
+        "to_object_ref": "object:procurement"
+      },
+      {
+        "ref": "relation:insurance:olav",
+        "from_object_ref": "object:insurance",
+        "to_object_ref": "object:olav"
+      },
+      {
+        "ref": "relation:insurance:procurement",
+        "from_object_ref": "object:insurance",
+        "to_object_ref": "object:procurement"
+      },
+      {
+        "ref": "relation:ingrid:procurement",
+        "from_object_ref": "object:ingrid",
+        "to_object_ref": "object:procurement"
+      },
+      {
+        "ref": "relation:olav:procurement",
+        "from_object_ref": "object:olav",
+        "to_object_ref": "object:procurement"
+      },
+      {
+        "ref": "relation:field:north",
+        "from_object_ref": "object:field",
+        "to_object_ref": "object:north"
+      },
+      {
+        "ref": "relation:engineering:south",
+        "from_object_ref": "object:engineering",
+        "to_object_ref": "object:south"
+      }
+    ]
+  }
+}

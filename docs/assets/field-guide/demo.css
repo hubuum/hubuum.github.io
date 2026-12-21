@@ -16,7 +16,7 @@
   mask-image: linear-gradient(90deg, transparent, black 38%);
 }
 .demo-intro .wrap { padding-block: clamp(2rem, 3.2vw, 4rem); }
-.demo-intro .label { color: var(--rust); }
+.demo-intro .label { color: var(--guide-link); }
 .demo-intro h1 { font-size: clamp(3rem, 5.5vw, 6.25rem); margin: .17em 0 .25em; }
 .demo-intro em { display: inline; }
 #counts { font-size: var(--size); }
@@ -34,7 +34,7 @@
   min-height: 3.6em;
   line-height: 1.2;
   text-wrap: pretty;
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--guide-rule);
   margin: 0 0 .4em;
   padding-top: .6em;
 }
@@ -47,15 +47,15 @@
 .simulate .arrow, #run .arrow { transform: rotate(90deg); }
 .search-line, .search-box, .insert { display: flex; gap: .7rem; align-items: center; }
 .search-line { margin: .75rem 0; position: relative; }
-.search-box { flex: 1; padding: .65rem .85rem; background: var(--paper); border: 1px solid var(--rule); border-radius: 5px; }
-.search-box:focus-within { outline: 2px solid var(--signal); }
-#search { color: var(--pine); font: inherit; width: 100%; outline: none; background: none; border: 0; min-width: 0; }
-#search::placeholder { color: #53665d; }
+.search-box { flex: 1; padding: .65rem .85rem; background: var(--guide-paper); border: 1px solid var(--guide-rule); border-radius: 5px; }
+.search-box:focus-within { outline: 2px solid var(--guide-signal); }
+#search { color: var(--guide-title); font: inherit; width: 100%; outline: none; background: none; border: 0; min-width: 0; }
+#search::placeholder { color: var(--guide-muted); }
 #matches { position: absolute; right: 0; top: 100%; font-size: .84rem; }
 .chart { position: relative; height: clamp(23rem, 29vw, 32rem); margin-block: .8rem 1.3rem; }
 .wires { position: absolute; inset: 0; width: 100%; height: 100%; }
-.wires path { vector-effect: non-scaling-stroke; stroke: #849181; stroke-width: 1.25px; }
-.wires .direct, .wires .via { stroke: var(--rust); stroke-width: 2px; }
+.wires path { fill: none; vector-effect: non-scaling-stroke; stroke: #849181; stroke-width: 1.25px; }
+.wires .direct, .wires .via { stroke: var(--guide-link); stroke-width: 2px; }
 .wires .via { stroke-dasharray: 4 4; }
 #nodes button {
   position: absolute;
@@ -73,14 +73,14 @@
   top: 102%;
   padding: .06em .24em;
   white-space: nowrap;
-  background: #f6ead2;
+  background: var(--guide-desk);
   border-radius: 3px;
   line-height: 1.2;
 }
 #nodes svg {
   width: clamp(2.75rem, 3.65vw, 4rem);
   padding: .62em;
-  background: var(--paper);
+  background: var(--guide-paper);
   border: 1.5px solid;
   border-radius: 50%;
   box-shadow: 0 2px 4px #5726011f;
@@ -90,10 +90,10 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-#nodes .adjacent { color: var(--rust); }
+#nodes .adjacent { color: var(--guide-link); }
 #nodes button:hover svg, #nodes [aria-pressed=true] svg {
-  background: var(--pine);
-  color: var(--paper);
+  background: var(--guide-title);
+  color: var(--guide-paper);
   box-shadow: 0 0 0 2px var(--pine), 0 0 0 5px #103b311f;
 }
 #nodes .dim { opacity: .31; }
@@ -134,6 +134,13 @@
 .demo .printer { position: sticky; top: 2rem; min-width: 0; }
 .payload { margin-top: 1rem; text-align: left; }
 .payload pre { background: var(--deep); white-space: pre-wrap; overflow-wrap: anywhere; font: .86rem/1.5 var(--mono); padding: 1rem; max-height: 25rem; overflow: auto; }
+@media screen {
+  [data-md-color-scheme="slate"] .demo-intro { background: var(--guide-sky); border-color: var(--guide-rule); }
+  [data-md-color-scheme="slate"] .demo-intro img { opacity: .78; }
+}
+@media screen and (max-width: 880px) {
+  [data-md-color-scheme="slate"] .demo-intro img { mask-image: linear-gradient(90deg, transparent 36%, black 76%); }
+}
 @media (max-width: 1020px) {
   .demo #explore { gap: 2.5vw; grid-template-columns: minmax(0, 1fr) 22rem; }
   #nodes button { font-size: clamp(.7rem, 1.27vw, .82rem); }
