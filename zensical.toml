@@ -1,6 +1,6 @@
 [project]
 site_name = "Hubuum"
-site_description = "A flexible, open-source CMDB for authoritative and reference data, schema-bound or schema-free, connected through relations."
+site_description = "Hubuum is an open-source inventory and configuration management database (CMDB). Define your own records, connect them and explore their history."
 site_url = "https://hubuum.github.io/"
 repo_url = "https://github.com/hubuum/hubuum.github.io"
 repo_name = "hubuum/hubuum.github.io"
@@ -8,6 +8,7 @@ edit_uri = "edit/main/docs/"
 docs_dir = "docs"
 nav = [
   { "Welcome" = "index.md" },
+  { "Interactive demo" = "demo.md" },
   { "Get started" = "get-started.md" },
   { "External authentication" = "external-authentication.md" },
   { "Community" = "community.md" },

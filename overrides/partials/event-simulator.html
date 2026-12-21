@@ -1,0 +1,35 @@
+<div class="copy simulator">
+  <p class="label">Event simulator</p>
+  <h2>Send a <em>field dispatch.</em></h2>
+  <div id="simulation" hidden>
+    <div class="pair">
+      <label>Object<select id="origin"></select></label>
+      <label>Inventory history<select id="period"></select></label>
+    </div>
+    <div class="events" role="group" aria-label="Select an event">
+      {% for index in [1, 2] %}
+      <button type="button"><span>0{{ index }}</span><b></b>{{ arrow() }}</button>
+      {% endfor %}
+    </div>
+    <p id="reason"></p>
+    <details id="editor">
+      <summary>Edit template and delivery</summary>
+      <div class="pair">
+        <label>Trigger<select id="action"><option value="updated">Object updated</option><option value="created">Object created</option></select></label>
+        <label id="change"><span>New value</span><input id="value" maxlength="64"></label>
+        <label>Recipient<select id="recipient"></select></label>
+        <label>Destination<select id="destination"><option>Slack</option><option>Discord</option><option>Mattermost</option></select></label>
+        <label>Subscribe to<select id="filter"><option value="any">Both actions</option><option value="updated">Updates only</option><option value="created">Creations only</option></select></label>
+        <label>Webhook response<select id="response"><option value="ok">200 OK</option><option value="retry">503 then 200</option></select></label>
+      </div>
+      <label>Webhook message<textarea id="message" rows="3" maxlength="520" spellcheck="false"></textarea></label>
+      <div class="insert"><select id="field" aria-label="Event field"></select><button type="button" id="insert">Insert field</button></div>
+      <label>Next step for the recipient<textarea id="next-step" rows="4" spellcheck="false" maxlength="600"></textarea></label>
+      <div class="insert"><select id="related-field" aria-label="Record field"></select><button type="button" id="insert-related">Insert field</button></div>
+      <button class="text-link" type="button" id="restore">Reset example</button>
+    </details>
+    <p id="error" role="alert" hidden></p>
+    <button class="button" id="run" type="button">Run simulation {{ arrow() }}</button>
+    <p role="status" id="delivery"></p>
+  </div>
+</div>

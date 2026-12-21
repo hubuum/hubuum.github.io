@@ -1,10 +1,12 @@
 ---
-title: Hubuum — Your CMDB. Your data. Your model.
-template: home.html
+title: Hubuum — Open-source inventory and configuration database
+template: field-guide.html
 ---
 
-Hubuum is a flexible, open-source configuration management database.
-Define classes, store authoritative and reference data, choose JSON Schema
-validation or schema-free JSON, and connect objects through relations.
+Hubuum is an open-source inventory and configuration management database
+(CMDB). Define your own record types, connect them through relationships
+and explore how they change over time. Keep records in Hubuum alongside
+reference data from your other systems. Choose JSON Schema validation
+or free-form JSON for each class.
 
 [Get started](get-started.md) or [join the community](community.md).
