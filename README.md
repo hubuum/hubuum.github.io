@@ -54,22 +54,40 @@ that carries event fields to an integration. The integration requests a
 and combines the selected fields with the message. The preview only substitutes
 listed example fields and never executes templates or sends a network request.
 
-Run `node --test tests/*.test.mjs` with Node 22.12 or later to check the
-examples, graph integrity, history, event filters and templates.
-The documentation build does not require Node.
+### Documentation and examples
+
+The **Docs** link opens `docs/get-started.md`. The walkthrough in
+`docs/observatory.md` links to the demo by object and date. Its downloadable
+v2 import uses today's inventory and starts in dry-run mode. The import
+includes JSON data and relations. The historical snapshots and simulator
+stay in the browser. The Group and Person examples are inventory objects.
+
+After changing the records in `observatory.js`, update the walkthrough and
+regenerate the download. Use Node 22.12 or later for this step and the tests.
+The documentation build itself does not require Node.
+
+```sh
+node scripts/observatory-import.mjs > docs/assets/field-guide/observatory.import.json
+node --test tests/*.test.mjs
+```
+
+### Appearance
+
+`docs/assets/stylesheets/field.css` defines the Field Guide colours and fonts.
+The homepage, demo and documentation on this site share an appearance
+selector in `overrides/partials/palette.html`. It follows system changes by
+default. A light or dark override persists across pages in the same browser.
+The local documentation layout lives in `overrides/main.html` and
+`docs/assets/field-guide/docs.css`. Keep the desktop navigation, mobile
+drawer, search, code and table styles usable in both modes.
 
 `docs/assets/stylesheets/hubuum.css` is the canonical theme for all six sites,
-including retained release editions. Documentation pages load the same unversioned URL
-<https://hubuum.github.io/assets/stylesheets/hubuum.css>. Change the palette tokens
-or shared documentation rules here and merge to `main`; other repositories need
-no commit, rebuild, or release. GitHub Pages' normal browser cache lifetime applies.
-Keep styles compatible with older Zensical output and check light/dark modes,
-tables, search, and mobile layouts before publishing. Revert the CSS commit here
-to roll back a theme change.
-
-The Field Guide uses its own homepage palette and layout, separate from
-the documentation shell, so changes to landing-page composition do not affect
-reference pages. Navigation uses normal page loads between these two layouts.
+including retained release editions. It imports `field.css` using a relative
+URL. This site loads its own copy so local previews show pending changes.
+Product sites load <https://hubuum.github.io/assets/stylesheets/hubuum.css>
+and keep their native Zensical palette controls and release-specific examples.
+Publishing a shared CSS change updates those sites after normal browser
+cache expiry, without rebuilding their HTML.
 
 ## Preview
 

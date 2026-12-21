@@ -1,0 +1,60 @@
+/* One palette for the observatory and Zensical, including retained editions. */
+:root {
+  /* Signal native support before Safari can recolour text over the paintings. */
+  color-scheme: light dark;
+  --guide-serif: Georgia, 'Times New Roman', serif;
+  --guide-sans: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --guide-mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --guide-title: #103b31;
+  --guide-text: #21473d;
+  --guide-muted: #50635a;
+  --guide-sky: #fff1d7;
+  --guide-paper: #fff6e4;
+  --guide-desk: #f6ead2;
+  --guide-rule: #103b313d;
+  --guide-link: #a43d16;
+  --guide-signal: #e6601f;
+  --guide-hover: #ffdfb6;
+  --guide-tab: #31564b;
+}
+@media screen {
+  body[data-md-color-scheme="slate"] {
+    --guide-title: #fff1d7;
+    --guide-text: #e0e9df;
+    --guide-muted: #aec5ba;
+    --guide-sky: #102e28;
+    --guide-paper: #142f2a;
+    --guide-desk: #0d231f;
+    --guide-rule: #cbe5d342;
+    --guide-link: #ffb580;
+    --guide-signal: #ff935a;
+    --guide-hover: #403931;
+    --guide-tab: #294a41;
+  }
+}
+
+/* Keep the native menu, including its keyboard and mobile interactions. */
+.appearance:not([hidden]) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 4px;
+}
+.appearance:hover { background: var(--guide-hover); }
+.appearance:focus-within { outline: 2px solid var(--guide-link); }
+.appearance select {
+  cursor: pointer;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.appearance svg { width: 21px; height: 21px; }
+.appearance svg > * { display: none; }
+.appearance[data-mode="system"] .system,
+.appearance[data-mode="light"] .light,
+.appearance[data-mode="dark"] .dark { display: block; }

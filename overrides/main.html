@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block site_meta %}
+  {{ super() }}
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fff1d7">
+{% endblock %}
+
+{% block hero %}
+  {% if page.meta and page.meta.plate %}
+  <div class="guide-cover">
+    <img src="{{ ('assets/field-guide/' ~ page.meta.plate ~ '.jpg') | url }}" width="1774" height="887" alt="">
+    <div class="md-grid">
+      <p>{{ page.meta.section }}</p>
+      <h1 id="{{ page.meta.anchor }}">{{ page.meta.heading }} <em>{{ page.meta.emphasis }}</em></h1>
+    </div>
+  </div>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+  {% if page.meta and page.meta.plate %}
+    {% include "partials/actions.html" %}
+    {{ page.content }}
+  {% else %}
+    {{ super() }}
+  {% endif %}
+{% endblock %}
+
+{% block footer %}
+  <nav class="hubuum-ecosystem guide-projects" aria-label="Hubuum projects">
+    <a href="{{ 'index.html' | url }}"><strong>Hubuum</strong></a>
+    {% for project in config.extra.ecosystem_projects %}
+      <a href="{{ project.url }}">{{ project.name }}</a>
+    {% endfor %}
+  </nav>
+  {{ super() }}
+{% endblock %}
