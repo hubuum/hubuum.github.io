@@ -10,6 +10,7 @@ nav = [
   { "Welcome" = "index.md" },
   { "Interactive demo" = "demo.md" },
   { "Get started" = "get-started.md" },
+  { "External authentication" = "external-authentication.md" },
   { "Community" = "community.md" },
 ]
 
