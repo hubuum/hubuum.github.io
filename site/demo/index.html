@@ -1,0 +1,225 @@
+
+
+
+
+
+
+
+
+
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Explore the observatory — Hubuum interactive demo</title>
+  <meta name="description" content="Hubuum is an open-source inventory and configuration management database (CMDB). Define your own records, connect them and explore their history.">
+  <meta name="theme-color" content="#fff1d7">
+  <link rel="canonical" href="https://hubuum.github.io/demo/">
+  <meta property="og:title" content="Explore the observatory — Hubuum interactive demo">
+  <meta property="og:description" content="Hubuum is an open-source inventory and configuration management database (CMDB). Define your own records, connect them and explore their history.">
+  <meta property="og:url" content="https://hubuum.github.io/demo/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://hubuum.github.io/assets/field-guide/observatory-rim.jpg">
+  <meta property="og:image:alt" content="A radio telescope on a mountain ridge above the fjord">
+  <link rel="icon" href="../assets/field-guide/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/field-guide/guide.css">
+  
+  <link rel="stylesheet" href="../assets/field-guide/demo.css">
+  <script type="module" src="../assets/field-guide/demo.js"></script>
+  
+</head>
+<body id="top" class="demo">
+  <a class="skip" href="#main">Skip to the field guide</a>
+  <header class="mast">
+    <div class="wrap">
+      
+  <a class="brand" href="../index.html" aria-label="Hubuum home">
+    <svg viewBox="-32 -35 64 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round">
+      <path d="M-14-10 0-18 14-10 14 7 0 15-14 7Z M-14-10 0-2 14-10 M0-2V15 M0-18V-27 M14 7 23 12 M-14 7-23 12"/>
+      <circle cx="0" cy="-30" r="3"/><circle cx="26" cy="14" r="3"/><circle cx="-26" cy="14" r="3"/>
+    </svg>hubuum
+  </a>
+
+      <p class="descriptor">Open-source inventory &amp; configuration database</p>
+      <nav aria-label="Main">
+        <a href="#model">Explore inventory</a>
+        <a href="#automation">Event simulator</a>
+        <a href="../index.html">Field guide</a>
+        <a href="https://hubuum.github.io/hubuum/">Docs <span class="external" aria-hidden="true">↗</span></a>
+      </nav>
+      <a class="run" href="https://hubuum.github.io/hubuum/v0.0.25/getting-started/first-server/">Run Hubuum <span class="external" aria-hidden="true">↗</span></a>
+      <details class="menu">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile">
+          <a href="#model">Explore inventory</a>
+          <a href="#automation">Event simulator</a>
+          <a href="../index.html">Field guide</a>
+          <a href="https://hubuum.github.io/hubuum/">Documentation <span class="external" aria-hidden="true">↗</span></a>
+          <a href="https://hubuum.github.io/hubuum/v0.0.25/getting-started/first-server/">Run Hubuum <span class="external" aria-hidden="true">↗</span></a>
+        </nav>
+      </details>
+    </div>
+  </header>
+  <main id="main">
+    
+    <section class="demo-intro">
+      <img src="../assets/field-guide/observatory-rim.jpg" width="1774" height="887" alt="">
+      <div class="wrap">
+        <p class="label">Interactive demo</p>
+        <h1>The <em>observatory</em></h1>
+        <p id="counts">Explore the equipment, contracts and people at two sites.</p>
+        <noscript>Enable JavaScript to explore the map and simulate events.</noscript>
+      </div>
+    </section>
+    
+    <section id="model" class="chapter" aria-labelledby="explore-title">
+      <div id="explore" class="wrap split">
+        <div class="words">
+          <div class="sentence-tools">
+            <h2 class="label" id="explore-title">Explore inventory</h2>
+            <button class="reset" type="button" hidden><span aria-hidden="true">↺</span> Start over</button>
+          </div>
+          
+          <div id="inventory-map" hidden>
+            <div class="search-line">
+              <label for="search" class="search-box">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                <input id="search" type="search" aria-label="Search objects, classes, sources or fields" placeholder="Search by name, class, source or field" autocomplete="off">
+              </label>
+              <output for="search" id="matches"></output>
+            </div>
+            <div class="chart" role="group" aria-label="Observatory relationships">
+              <svg class="wires" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 100"></svg>
+              <div id="nodes"></div>
+            </div>
+          </div>
+          
+          <p class="sentence" aria-live="polite" aria-atomic="true"><em>Antenna 07</em> is maintained by Field Ops at North Ridge, with cover from Northstar Care and Fjord Mutual.</p>
+          <p class="hint" hidden>Select an object to see its links. Dashed lines show the next link through a contract.</p>
+        </div>
+        <div id="history">
+          <div class="files" role="group" aria-label="Select a class" hidden></div>
+          <div class="record">
+            <div aria-live="polite" aria-atomic="true">
+              <p class="folio">Object <span>Class / <span id="class-name">Equipment</span></span></p>
+              <h3>Antenna 07</h3>
+              <dl>
+                <div><dt>Source</dt><dd>Equipment register</dd></div>
+                <div><dt>Validation</dt><dd>JSON Schema</dd></div>
+                <div><dt>Site</dt><dd>North Ridge</dd></div>
+                <div><dt>Maintained by</dt><dd>Field Ops</dd></div>
+                <div><dt>Managers via contracts</dt><dd>Ingrid Moen, Olav Strand</dd></div>
+              </dl>
+            </div>
+            <div class="timeline" hidden>
+              <label for="when">Record history <output for="when">Today</output></label>
+              <input id="when" type="range" min="0" max="2" value="2" step="1" aria-label="Record history">
+              <div aria-hidden="true"><span>Last year</span><span>6 months ago</span><span>Today</span></div>
+            </div>
+            
+            <a class="button simulate" href="#automation" hidden>Simulate an event <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h19m-7-7 7 7-7 7"/></svg></a>
+            
+          </div>
+        </div>
+        
+      </div>
+    </section>
+
+    <section id="automation" class="chapter">
+      <div class="wrap split">
+        
+        <div class="copy simulator">
+  <p class="label">Event simulator</p>
+  <h2>Send a <em>field dispatch.</em></h2>
+  <div id="simulation" hidden>
+    <div class="pair">
+      <label>Object<select id="origin"></select></label>
+      <label>Inventory history<select id="period"></select></label>
+    </div>
+    <div class="events" role="group" aria-label="Select an event">
+      
+      <button type="button"><span>01</span><b></b><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h19m-7-7 7 7-7 7"/></svg></button>
+      
+      <button type="button"><span>02</span><b></b><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h19m-7-7 7 7-7 7"/></svg></button>
+      
+    </div>
+    <p id="reason"></p>
+    <details id="editor">
+      <summary>Edit template and delivery</summary>
+      <div class="pair">
+        <label>Trigger<select id="action"><option value="updated">Object updated</option><option value="created">Object created</option></select></label>
+        <label id="change"><span>New value</span><input id="value" maxlength="64"></label>
+        <label>Recipient<select id="recipient"></select></label>
+        <label>Destination<select id="destination"><option>Slack</option><option>Discord</option><option>Mattermost</option></select></label>
+        <label>Subscribe to<select id="filter"><option value="any">Both actions</option><option value="updated">Updates only</option><option value="created">Creations only</option></select></label>
+        <label>Webhook response<select id="response"><option value="ok">200 OK</option><option value="retry">503 then 200</option></select></label>
+      </div>
+      <label>Webhook message<textarea id="message" rows="3" maxlength="520" spellcheck="false"></textarea></label>
+      <div class="insert"><select id="field" aria-label="Event field"></select><button type="button" id="insert">Insert field</button></div>
+      <label>Next step for the recipient<textarea id="next-step" rows="4" spellcheck="false" maxlength="600"></textarea></label>
+      <div class="insert"><select id="related-field" aria-label="Record field"></select><button type="button" id="insert-related">Insert field</button></div>
+      <button class="text-link" type="button" id="restore">Reset example</button>
+    </details>
+    <p id="error" role="alert" hidden></p>
+    <button class="button" id="run" type="button">Run simulation <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h19m-7-7 7 7-7 7"/></svg></button>
+    <p role="status" id="delivery"></p>
+  </div>
+</div>
+        
+        <div class="printer">
+          <div class="slot" aria-hidden="true"></div>
+          <div class="feed">
+            <div class="dispatch" aria-live="polite" aria-atomic="true">
+              <div class="ticket"><span>Field dispatch</span><span class="serial">№ 001</span></div>
+              <p class="recipient">To #field-ops</p>
+              <h3>Repair requested</h3>
+              <p class="message">Ask Ingrid Moen at ingrid@example.org to approve an on-site repair for Antenna 07 under contract NC-814.</p>
+              <dl>
+                <div><dt>Equipment register</dt><dd>Antenna 07</dd></div>
+                <div><dt>Hubuum</dt><dd>NC-814</dd></div>
+                <div><dt>Staff directory</dt><dd>Ingrid Moen</dd></div>
+              </dl>
+              <div class="stub"><i aria-hidden="true"></i><span>3 sources<br>1 message</span></div>
+            </div>
+          </div>
+          <small>Example only. No messages are sent.</small>
+          
+          <details class="payload">
+            <summary>Inspect webhook and related data</summary>
+            <pre></pre>
+          </details>
+          
+        </div>
+      </div>
+    </section>
+
+    
+  </main>
+  <footer>
+    <div class="wrap">
+      
+  <a class="brand" href="../index.html" aria-label="Hubuum home">
+    <svg viewBox="-32 -35 64 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round">
+      <path d="M-14-10 0-18 14-10 14 7 0 15-14 7Z M-14-10 0-2 14-10 M0-2V15 M0-18V-27 M14 7 23 12 M-14 7-23 12"/>
+      <circle cx="0" cy="-30" r="3"/><circle cx="26" cy="14" r="3"/><circle cx="-26" cy="14" r="3"/>
+    </svg>hubuum
+  </a>
+
+      <nav aria-label="Hubuum tools">
+        <a href="https://hubuum.github.io/hubuum/">Server</a>
+        <a href="https://hubuum.github.io/hubuum-frontend/">Web frontend</a>
+        <a href="https://hubuum.github.io/hubuum-cli/">CLI</a>
+        <a href="https://hubuum.github.io/hubuum-client-python/">Python</a>
+        <a href="https://hubuum.github.io/hubuum-client-rust/">Rust</a>
+      </nav>
+      <nav aria-label="Resources">
+        <a href="../get-started/">Get started</a>
+        <a href="../community/">Community</a>
+        <a href="https://github.com/hubuum">GitHub <span class="external" aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
