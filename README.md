@@ -11,73 +11,51 @@ versioned documentation. It shares the theme and publishing tools from
 ## Homepage and shared styling
 
 The Field guide homepage (`overrides/field-guide.html`) follows a repair
-request at a fictional observatory. Select **Find its contract**, then
+request at a fictional observatory. Select **Find the repair contract**, then
 **Find the manager** to get from Antenna 07 to Ingrid Moen. Each illustration
 also has a direct shortcut below the scene.
 
-- **Relationships** lets you choose an underlined record to make it the
-  subject of a new sentence. Start over returns to the antenna.
-- **Data model** shows three classes. Choose one and move through the past
-  year to see how an object's fields and relationships changed.
+- **Explore inventory** pairs a sentence with its subject's record. Follow
+  an underlined name or select a class to explore another object at the same
+  date. Move the history slider to see how that object's relationships and
+  fields changed. The explorer follows contracts to show the managers for
+  each antenna and the antennas covered by each manager's contracts. Select
+  a result to go straight to that record. Start over returns to Antenna 07 today.
 - **Automation** prints a sample dispatch for each event. Each message uses
   three sources and has a single recipient. The examples use today's records
   and run locally without contacting a server or sending messages.
 
 The illustrations, styles, browser interactions and sample data live in
-`docs/assets/field-guide/`. The history control only affects the record
-card. The compass, scene transitions and printer respect reduced motion.
+`docs/assets/field-guide/`. The scene transitions and printer respect
+reduced motion.
 
 ### Interactive demo
 
-**Explore the demo** opens `/demo/` (`overrides/discovery.html`). Select an
-object to see its fields and links below the map.
-**Search** highlights matches by name, class, source or field. Press Enter to
-inspect the first match. Orbit opens without the design bar.
-Use `/demo/?design=orbit&compare=1` to compare designs without losing your
-selection. Append `&clean=1` to any preview URL to hide the bar.
+The [interactive demo](https://hubuum.github.io/demo/) uses the same Field
+Guide template, illustrations, records and history as the homepage. Choose
+**Explore in the demo** under a sentence to open the same object at the
+selected date. For example, `/demo/?object=antenna&period=0` opens Antenna 07
+last year. The sample data lives in `docs/assets/field-guide/observatory.js`.
 
-| Preview path | Concept |
-| --- | --- |
-| `/demo/?design=orbit` | The default star chart links a service to its infrastructure, team and contract. |
-| `/demo/?design=terrain` | A coastal map traces the connections between sites and people. |
-| `/demo/?design=switchboard` | A patch panel shows connections as coloured cables. |
-| `/demo/?design=notes` | Threads connect pinned index cards. |
+- Select a map object or an underlined name to open its record. Solid lines
+  show direct links. Dashes trace the next link through a contract.
+- Search by object, class, source or field. Press Enter to open the first match.
+- Move the history slider to compare the three snapshots. Antenna 07 moves
+  from South Ridge to North Ridge before Field Ops takes over maintenance.
+- Choose **Simulate an event** for two examples per object. Edit the templates,
+  recipient, subscription or simulated response. Run the simulation to print
+  a dispatch. Expand **Inspect webhook and related data** to see the event,
+  payload and relationship paths used by the integration.
 
-The interactive demo uses a separate sample inventory and event templates
-in `docs/assets/discovery/`. The previous Orbit homepage remains on
-`codex/discovery-playground`. The earlier three explorations remain on
-`codex/graphic-homepage-concepts`.
-
-Drag the history slider or use its arrow keys to explore seven fictional
-snapshots of Atlas, two months apart. The graph updates in place. Watch the
-team change eight months ago, the contract change six months ago and web-02
-appear in Bergen four months ago. Selected details follow the same role
-through time. If the selected server disappears, the graph clears the selection.
-
-### Trying an event
-
-1. Select an object to inspect its fields, compare dates or follow a direct
-   link. Under **Play an event**, each example explains what changes, who
-   receives the message and why. Hover or focus a choice to preview the path.
-2. Choose **Tier is raised to Critical** on Atlas to follow a service change.
-   Select the contract or a server to try a renewal or a capacity change.
-3. Follow the pulse to the recipient. A notification bubble beside that
-   object shows the complete message on arrival. Reduced motion shows the
-   result immediately. Moving the slider stops playback and clears the bubble.
-4. Choose **Edit example** to inspect or change the templates, recipient and
-   attached fields. **Run simulation** renders the draft and delivery steps.
-   Select a source beside the draft to highlight its contributions.
-
-The simulator runs without network requests or persistent changes. It models
-a [Hubuum webhook](https://github.com/hubuum/hubuum/blob/v0.0.25/docs/events.md)
-that carries event fields to a receiving integration. The integration requests a
+The simulator models a
+[Hubuum webhook](https://github.com/hubuum/hubuum/blob/v0.0.25/docs/events.md)
+that carries event fields to an integration. The integration requests a
 [related-object export](https://github.com/hubuum/hubuum/blob/v0.0.25/docs/export_template_guide.md)
-and assembles the addressed draft. The second template expands editor shortcuts
-into example MiniJinja loops. Template previews support a limited field list.
-The page never executes arbitrary template code or connects to a chat service.
+and combines the selected fields with the message. The preview only substitutes
+listed example fields and never executes templates or sends a network request.
 
-Run `node --test tests/*.test.mjs` with Node 22.12 or later to check
-the Field guide examples, graph integrity, history, event filters and templates.
+Run `node --test tests/*.test.mjs` with Node 22.12 or later to check the
+examples, graph integrity, history, event filters and templates.
 The documentation build does not require Node.
 
 `docs/assets/stylesheets/hubuum.css` is the canonical theme for all six sites,
@@ -89,7 +67,7 @@ Keep styles compatible with older Zensical output and check light/dark modes,
 tables, search, and mobile layouts before publishing. Revert the CSS commit here
 to roll back a theme change.
 
-The exploration uses its own homepage palette and layout, separate from
+The Field Guide uses its own homepage palette and layout, separate from
 the documentation shell, so changes to landing-page composition do not affect
 reference pages. Navigation uses normal page loads between these two layouts.
 

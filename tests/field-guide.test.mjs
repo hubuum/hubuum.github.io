@@ -1,41 +1,79 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cardAt, dates, dispatches, inventory, repairDispatch, subjects } from '../docs/assets/field-guide/observatory.js';
+import { dates, dispatches, guideAt, inventory, repairDispatch } from '../docs/assets/field-guide/observatory.js';
 
-test('both links in every sentence lead to reachable records', () => {
+const snapshots = dates.map((_, period) => guideAt(period));
+const links = record => record.sentence.filter(part => typeof part !== 'string').map(part => part.id);
+
+test('each linked object is reachable and keeps its identity through history', () => {
   const reached = new Set(['antenna']);
   for (const id of reached) {
-    const [name, first, a, second, b] = subjects[id];
-    assert.ok(name && first && second);
-    assert.equal(new Set([id, a, b]).size, 3);
-    for (const target of [a, b]) {
-      assert.ok(Object.hasOwn(subjects, target), target);
-      reached.add(target);
+    for (const { records } of snapshots) {
+      const record = records[id];
+      assert.equal(record.name, snapshots[0].records[id].name);
+      assert.equal(record.kind, snapshots[0].records[id].kind);
+      assert.ok(links(record).length >= 2);
+      for (const target of links(record)) {
+        assert.ok(Object.hasOwn(records, target), target);
+        reached.add(target);
+      }
     }
   }
-  assert.deepEqual(reached, new Set(Object.keys(subjects)));
-  assert.equal(subjects.antenna[2], 'contract');
-  assert.equal(subjects.contract[4], 'manager');
+  assert.deepEqual(reached, new Set(Object.keys(guideAt().records)));
 });
 
-test('history keeps each object and changes its fields or relationships at every stop', () => {
-  for (const index of [0, 1, 2]) {
-    const cards = dates.map((_, period) => cardAt(index, period));
-    for (const [period, card] of cards.entries()) {
-      assert.equal(card.name, cards[0].name);
-      assert.equal(card.kind, cards[0].kind);
-      if (period > 0) assert.notDeepEqual(card.fields, cards[period - 1].fields);
+test('class shortcuts and related names match the selected date and record fields', () => {
+  for (const [period, { records, shortcuts }] of snapshots.entries()) {
+    const { antenna, contract } = inventory(period);
+    assert.deepEqual(shortcuts.map(id => records[id].kind), ['Equipment', 'Contract', 'Person', 'Group', 'Site']);
+    assert.deepEqual(links(records.antenna), [antenna.team.id, antenna.site.id, 'contract', 'insurance']);
+    assert.equal(records.antenna.fields.Site, antenna.site.name);
+    assert.equal(records.antenna.fields['Maintained by'], antenna.team.name);
+    assert.deepEqual(links(records.contract), [shortcuts[2], 'antenna', 'antenna12']);
+    assert.equal(records.contract.fields['Managed by'], records[shortcuts[2]].name);
+    assert.equal(records[shortcuts[2]].name, contract.manager.name);
+  }
+});
+
+test('the antenna moves before its team and contract manager change', () => {
+  const [then, middle, today] = snapshots.map(view => view.records);
+  assert.equal(then.antenna.fields.Site, 'South Ridge');
+  assert.equal(middle.antenna.fields.Site, 'North Ridge');
+  assert.equal(middle.antenna.fields['Maintained by'], 'Engineering');
+  assert.equal(today.antenna.fields['Maintained by'], 'Field Ops');
+  assert.equal(then.north.fields['Antenna 07'], then.south.name);
+  assert.equal(middle.north.fields['Antenna 07'], 'On site');
+  assert.equal(middle.contract.fields['Managed by'], middle.olav.name);
+  assert.equal(today.contract.fields['Managed by'], today.ingrid.name);
+  assert.equal(today.ingrid.fields.Manages, today.contract.name);
+});
+
+test('queries cross the contracts in either direction and return distinct objects', () => {
+  const [then, middle, today] = snapshots.map(view => view.records);
+  assert.deepEqual(today.antenna.query.ids, ['ingrid', 'olav']);
+  assert.deepEqual(today.antenna12.query.ids, ['ingrid']);
+  assert.deepEqual(today.ingrid.query.ids, ['antenna', 'antenna12']);
+  assert.deepEqual(today.olav.query.ids, ['antenna']);
+  for (const records of [then, middle]) {
+    assert.deepEqual(records.antenna.query.ids, ['olav']);
+    assert.deepEqual(records.olav.query.ids, ['antenna', 'antenna12']);
+    assert.deepEqual(records.ingrid.query.ids, []);
+  }
+  for (const { records } of snapshots) {
+    for (const [id, record] of Object.entries(records)) {
+      for (const other of record.query?.ids ?? []) {
+        assert.ok(records[other].query.ids.includes(id));
+        assert.ok(links(record).some(key => records[key].kind === 'Contract' && links(records[key]).includes(other)));
+      }
     }
   }
-  assert.equal(cardAt(1, 0).fields['Managed by'], 'Olav Strand');
-  assert.equal(cardAt(1, 2).fields['Managed by'], cardAt(2, 2).name);
-  assert.equal(cardAt(2, 2).fields.Manages, cardAt(1, 2).name);
 });
 
 test('the repair dispatch follows the contract to its manager and addresses the maintenance team', () => {
   const { antenna, contract, manager } = inventory();
   const current = repairDispatch(antenna);
   assert.deepEqual(current, dispatches[0]);
+  assert.deepEqual(repairDispatch({ ...antenna, contracts: [...antenna.contracts].reverse() }), current);
   assert.equal(current.to, antenna.team.channel);
   for (const field of [antenna.name, contract.number, manager.name, manager.email]) {
     assert.ok(current.message.includes(field));
@@ -49,7 +87,7 @@ test('the repair dispatch follows the contract to its manager and addresses the 
 
 test('each example prints one targeted message with three identifiable sources', () => {
   assert.equal(dispatches.length, 3);
-  assert.equal(new Set(dispatches.map(d => d.to)).size, 3);
+  assert.equal(dispatches[2].to, inventory().antenna.team.channel);
   for (const { to, sources, message } of dispatches) {
     assert.match(to, /^#[a-z-]+$/);
     assert.equal(Object.keys(sources).length, 3);

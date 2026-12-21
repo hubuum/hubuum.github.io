@@ -1,546 +1,128 @@
-{% macro brand() -%}
-  <a class="brand" href="#main" aria-label="Hubuum home">
-    <svg viewBox="-32 -35 64 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M-14-10 0-18 14-10 14 7 0 15-14 7Z M-14-10 0-2 14-10 M0-2V15 M0-18V-27 M14 7 23 12 M-14 7-23 12"/>
-      <circle cx="0" cy="-30" r="3"/><circle cx="26" cy="14" r="3"/><circle cx="-26" cy="14" r="3"/>
-    </svg>
-    hubuum
-  </a>
-{%- endmacro %}
-{# This fictional history starts in Oslo. Bergen exists before its first server. #}
-{% set records = {
-  "oslo": {"name": "Oslo", "kind": "location", "point": [146, 61],
-           "field": "Site code", "value": "OSL", "source": "Facilities directory", "validated": false},
-  "bergen": {"name": "Bergen", "kind": "location", "point": [146, 302],
-             "field": "Site code", "value": "BGO", "source": "Facilities directory", "validated": false},
-  "server": {"name": "web-01", "point": [498, 61],
-             "field": "Capacity", "value": "8 cores · 32 GiB", "source": "Server inventory", "validated": true},
-  "secondary": {"name": "web-02", "kind": "server", "point": [498, 302], "since": "now",
-                "field": "Capacity", "value": "4 cores · 16 GiB", "source": "Server inventory", "validated": true},
-  "service": {"name": "Atlas", "summary": "Production", "point": [852, 182],
-              "field": "Owner", "value": "Platform", "source": "Hubuum", "validated": true},
-  "contract": {"name": "C-204", "previous": "C-171", "summary": "App support", "point": [580, 516],
-               "field": "Managed by", "value": "Liv Berg", "source": "Hubuum", "validated": true},
-  "vendor": {"name": "Fjord IT", "previous": "Nord IT", "point": [812, 716],
-             "field": "Speciality", "value": "Software support", "source": "Hubuum", "validated": false},
-  "person": {"name": "Liv Berg", "point": [182, 602],
-             "field": "Role", "value": "Contract manager", "source": "People directory", "validated": true}
-} %}
-{% set locations = ['oslo', 'bergen'] %}
-{% set servers = ['server', 'secondary'] %}
-{# Counts describe the sample. Limits describe what this example model permits. #}
-{% set classes = {
-  "location": {"members": locations, "links": "Server",
-    "rule": "A location can have any number of servers. Each server can have at most one location."},
-  "server": {"members": servers, "links": "Location, Service",
-    "rule": "A server can have at most one location and host any number of services."},
-  "service": {"members": ["service"], "links": "Server, Contract",
-    "rule": "A service can run on many servers and have several support contracts."},
-  "contract": {"members": ["contract"], "links": "Service, Vendor, Person",
-    "rule": "A contract can cover many services, with at most one vendor and one manager."},
-  "vendor": {"members": ["vendor"], "links": "Contract",
-    "rule": "A vendor can sign many contracts. Each contract can have at most one vendor."},
-  "person": {"members": ["person"], "links": "Contract",
-    "rule": "A person can manage many contracts. Each contract can have at most one manager."}
-} %}
-{% set record_keys = locations + servers + ['service', 'contract', 'vendor', 'person'] %}
-{% set edges = [
-  ('oslo', 'server'), ('bergen', 'secondary'),
-  ('server', 'service'), ('secondary', 'service'),
-  ('service', 'contract'), ('contract', 'vendor'), ('contract', 'person')
-] %}
-{% macro availability(key) -%}
-  {% if records[key].since %}data-period="{{ records[key].since }}"{% endif %}
-{%- endmacro %}
-{% macro engraving(kind) -%}
-  <span class="engraving" style="mask-image: url('{{ ('assets/landing/' ~ kind ~ '.svg') | url }}')" aria-hidden="true"></span>
-{%- endmacro %}
-{% macro by_period(now, past) -%}
-  <span data-period="now">{{ now }}</span><span data-period="past" hidden>{{ past }}</span>
-{%- endmacro %}
-{% macro record_name(record) -%}
-  {%- if record.previous -%}
-    {{ by_period(record.name, record.previous) }}
-  {%- else -%}
-    {{ record.name }}
-  {%- endif -%}
-{%- endmacro %}
-{% macro ticket(key) -%}
-  {% set record = records[key] %}
-  <label class="ticket" {{ availability(key) }}>
-    <input type="radio" name="record" value="{{ key }}" data-class-key="{{ record.kind or key }}" aria-controls="details-{{ key }} harbour" {% if key == 'service' %}checked{% endif %}>
-    <span class="eyebrow">{{ record.kind or key }}</span>
-    {{ engraving(record.kind or key) }}
-    <span class="name">{{ record_name(record) }}</span>
-    {% if record.summary %}<span class="fact">{{ record.summary }}</span>{% endif %}
-  </label>
-{%- endmacro %}
-{% macro class_ticket(kind) -%}
-  {% set members = classes[kind].members %}
-  <label class="ticket">
-    <input type="radio" name="kind" value="{{ kind }}" aria-label="{{ kind | capitalize }} class"
-           aria-controls="rule-{{ kind }} class-{{ kind }}" {% if kind == 'service' %}checked{% endif %}>
-    <span class="eyebrow">
-      {% if kind == 'server' %}{{ by_period('2 objects', '1 object') }}
-      {% elif members | length == 1 %}1 object
-      {% else %}{{ members | length }} objects{% endif %}
-    </span>
-    {{ engraving(kind) }}
-    <span class="name">{{ kind | capitalize }}</span>
-    <span class="fact">
-      {%- for key in members -%}
-        <span {{ availability(key) }}>{% if not loop.first %}<span class="separator">, </span>{% endif %}{{ record_name(records[key]) }}</span>
-      {%- endfor -%}
-    </span>
-  </label>
-{%- endmacro %}
-{% macro class_link(verb, left, right) -%}
-  <span class="connector">
-    <span>{{ verb }}</span>
-    <span class="limits" role="img" aria-label="{{ 'One' if left == '1' else 'Many' }} to {{ 'one' if right == '1' else 'many' }}">{{ left }} : {{ right }}</span>
-  </span>
-{%- endmacro %}
-{% macro history_switch(label) -%}
-  {# Separate form owners keep the radio groups independently keyboard accessible. #}
-  <form class="segments" role="radiogroup" aria-label="{{ label }}">
-    <label><input type="radio" name="period" value="past">Last year</label>
-    <label><input type="radio" name="period" value="now" checked>Today</label>
-  </form>
-{%- endmacro %}
-{% set sources = [
-  ("hubuum", ["service", "contract", "vendor"]),
-  ("servers", servers),
-  ("facilities", locations),
-  ("people", ["person"])
-] %}
-{% set samples = {
-  "service": '"owner": "Platform",\n  "tier": 1,\n  "environment": "production"',
-  "contract": '"scope": "Application support",\n  "coverage": "24/7",\n  "renewal": "Annual"',
-  "vendor": '"speciality": "Software support",\n  "channels": ["Email", "Phone"],\n  "languages": ["Norwegian", "English"]',
-  "server": '"hostname": "web-01.example.invalid",\n  "environment": "production",\n  "cpu_cores": 8,\n  "memory_gib": 32',
-  "secondary": '"hostname": "web-02.example.invalid",\n  "environment": "production",\n  "cpu_cores": 4,\n  "memory_gib": 16',
-  "oslo": '"country": "Norway",\n  "site_code": "OSL"',
-  "bergen": '"country": "Norway",\n  "site_code": "BGO",\n  "notes": [\n    "Secondary location",\n    "Capacity under review"\n  ]',
-  "person": '"role": "Contract manager",\n  "team": "Procurement",\n  "email": "liv.berg@example.invalid"'
-} %}
-{% macro related(key) -%}
-  <button type="button" data-related="{{ key }}" {{ availability(key) }}>
-    {{ engraving(records[key].kind or key) }}{{ record_name(records[key]) }}
-  </button>
-{%- endmacro %}
-{% set server_guide = 'https://hubuum.github.io/hubuum/v0.0.25/getting-started/' %}
-{% set browser_guide = 'https://hubuum.github.io/hubuum-frontend/v0.0.26/user-guide/' %}
 <!doctype html>
-<html lang="en" data-design="fjord">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ page.meta.title }}</title>
-  <meta name="description" content="{{ config.site_description }}">
-  <meta name="theme-color" content="#f8f3e4">
+  <meta name="description" content="Hubuum: a flexible, open-source CMDB for authoritative and reference data, schema-bound or schema-free, connected through relations.">
+  <meta name="theme-color" content="#211419">
+  <title>Hubuum — Your CMDB. Your data. Your model.</title>
   <link rel="canonical" href="{{ config.site_url }}">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="{{ page.meta.title }}">
-  <meta property="og:description" content="{{ config.site_description }}">
+  <meta property="og:title" content="Hubuum — Your CMDB. Your data. Your model.">
+  <meta property="og:description" content="A flexible, open-source CMDB. Authoritative and reference data, schema-bound or schema-free, connected through relations.">
   <meta property="og:url" content="{{ config.site_url }}">
   <link rel="icon" href="{{ 'assets/landing/favicon-orbit.svg' | url }}" type="image/svg+xml">
-  <link rel="stylesheet" href="{{ 'assets/stylesheets/hubuum.css' | url }}">
-  <link rel="stylesheet" href="{{ 'assets/landing/landing.css' | url }}?v=study3">
-  <link rel="stylesheet" href="{{ 'assets/studies/studies.css' | url }}?v=study3">
-  <script src="{{ 'assets/studies/compare.js' | url }}?v=study3"></script>
-  <script src="{{ 'assets/landing/landing.js' | url }}?v=study3" defer></script>
+  <link rel="stylesheet" href="https://hubuum.github.io/assets/stylesheets/hubuum.css">
+  <link rel="stylesheet" href="{{ 'assets/landing/landing.css' | url }}">
+  <script src="{{ 'assets/landing/landing.js' | url }}" defer></script>
 </head>
-<body>
+<body class="orbit">
   <a class="skip-link" href="#main">Skip to content</a>
-  <aside class="comparison" aria-label="Compare homepage designs" hidden>
-    <span class="review-label">Design studies</span>
-    <div class="directions">
-      {% for slug in ['fjord','transit','signal'] %}
-        <a href="?design={{ slug }}" data-design-choice="{{ slug }}">{{ slug | capitalize }}</a>
-      {% endfor %}
-    </div>
-    <button type="button" aria-expanded="true" aria-label="Hide design controls">×</button>
-  </aside>
   <header class="site-header">
     <div class="container header-inner">
-      {{ brand() }}
-      <nav aria-label="Main navigation">
-        <a href="#inventory">Inventory</a>
-        <a href="#connections">Relationships</a>
-        <a href="#structure">Data model</a>
-        <a href="#ecosystem">Ecosystem</a>
+      <a class="brand" href="#main" aria-label="Hubuum home"><svg class="brand-mark" viewBox="-32 -35 64 60" aria-hidden="true"><g transform="translate(0 0) scale(1)" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M-14-10 0-18 14-10 14 7 0 15-14 7Z M-14-10 0-2 14-10 M0-2V15 M0-18V-27 M14 7 23 12 M-14 7-23 12"/><circle cx="0" cy="-30" r="3"/><circle cx="26" cy="14" r="3"/><circle cx="-26" cy="14" r="3"/></g></svg><span>hubuum</span></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#idea">The CMDB</a><a href="#structure">Your model</a><a href="#ecosystem">Ecosystem</a>
       </nav>
-      <a class="docs-link" href="https://hubuum.github.io/hubuum/">Documentation</a>
-      <a class="button" href="{{ server_guide }}first-server/">Run Hubuum <span aria-hidden="true">↗</span></a>
+      <a class="header-cta" href="https://hubuum.github.io/hubuum/">Documentation <span aria-hidden="true">↗</span></a>
     </div>
   </header>
   <main id="main">
-    {% include "studies.html" %}
-    <section id="inventory" aria-labelledby="question">
-      <div class="snapshot">
-        <div class="container">
-          <div class="ticker">
-            <span class="eyebrow"><span aria-hidden="true">↳</span> Atlas inventory</span>
-            <p aria-live="polite" aria-atomic="true">
-              {% for key, now, past in [
-                ('service', 'Atlas runs on web-01 in Oslo and web-02 in Bergen.', 'Atlas ran on one server, web-01 in Oslo.'),
-                ('server', 'The Oslo server hosts Atlas on 8 cores with 32 GiB of memory.', 'The Oslo server hosted the only deployment of Atlas.'),
-                ('secondary', 'Atlas now runs on web-02 in Bergen as well as web-01 in Oslo.', ''),
-                ('contract', 'Liv Berg manages C-204, the contract with Fjord IT.', 'Liv Berg managed C-171, the contract with Nord IT.'),
-                ('oslo', 'Oslo is home to web-01, one of two servers running Atlas.', 'Oslo hosted the only server running Atlas.'),
-                ('bergen', 'Atlas expanded to Bergen with the addition of web-02.', 'Bergen was in the inventory before it had a server.'),
-                ('vendor', 'Fjord IT supports Atlas under contract C-204.', 'Nord IT supported Atlas under contract C-171.'),
-                ('person', 'Liv Berg manages the contract with Fjord IT.', 'Liv Berg managed the contract with Nord IT.')
-              ] %}
-                <span data-record="{{ key }}" {% if key != 'service' %}hidden{% endif %}>{{ by_period(now, past) }}</span>
-              {% endfor %}
-            </p>
-          </div>
-          <div class="controls">{{ history_switch('Inventory history') }}</div>
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> The flexible, open-source CMDB</p>
+          <h1>Your CMDB.<br>Your data. <em>Your model.</em></h1>
+          <p class="hero-description">Authoritative and reference data, together. Define classes, choose schemas or stay schema-free, and connect your objects.</p>
+          <div class="actions"><a class="button primary" href="{{ 'get-started/' | url }}">Get started <span aria-hidden="true">↗</span></a><a class="button quiet" href="#idea">Discover Hubuum <span aria-hidden="true">↓</span></a></div>
         </div>
+        <figure class="hero-art"><img src="{{ 'assets/landing/orbit.svg' | url }}" alt="A luminous hub connects records from different sources. One CMDB at the centre of your world." fetchpriority="high"><figcaption>Your data. Other sources. One connected model.</figcaption></figure>
       </div>
-      <div class="hero night">
-        <div class="container example">
-          <div class="example-heading">
-            <div>
-              <p class="eyebrow">Example inventory<span class="hint"> · Select <span data-view="objects">an object</span><span data-view="classes" hidden>a class</span></span></p>
-              <h2 id="question">
-                <span data-view="objects">{{ by_period('Eight objects in six classes.', 'Seven objects in six classes.') }}</span>
-                <span data-view="classes" hidden>Classes define how objects can connect.</span>
-              </h2>
-            </div>
-            <div class="controls">
-              <div class="segments view" role="radiogroup" aria-label="Inventory view">
-                <label><input type="radio" name="view" value="objects" aria-controls="objects" checked>Objects</label>
-                <label><input type="radio" name="view" value="classes" aria-controls="classes">Classes</label>
-              </div>
-            </div>
-          </div>
-          <div class="path" id="objects" data-view="objects" role="radiogroup" aria-label="Select an inventory object">
-            <div class="stack" role="group" aria-label="Locations">
-              {% for key in locations %}{{ ticket(key) }}{% endfor %}
-            </div>
-            <div class="stack sites">
-              {% for key in servers %}
-                <span class="connector" {{ availability(key) }}><span>home to</span></span>
-              {% endfor %}
-            </div>
-            <div class="stack" role="group" aria-label="Servers">
-              {% for key in servers %}{{ ticket(key) }}{% endfor %}
-              <span class="vacancy" data-period="past" hidden>No server in Bergen</span>
-            </div>
-            <div class="join">
-              <span class="connector"><span>{{ by_period('host', 'hosted') }}</span></span>
-            </div>
-            {{ ticket('service') }}
-            <span class="connector"><span>covered by</span></span>
-            {{ ticket('contract') }}
-            <div class="stack fork">
-              <span class="connector"><span>signed with</span></span>
-              <span class="connector"><span>managed by</span></span>
-            </div>
-            <div class="stack">
-              {{ ticket('vendor') }}
-              {{ ticket('person') }}
-            </div>
-          </div>
-          <div class="path class-path" id="classes" data-view="classes" role="radiogroup" aria-label="Select an inventory class" hidden>
-            {{ class_ticket('location') }}
-            {{ class_link('home to', '1', '∞') }}
-            {{ class_ticket('server') }}
-            {{ class_link('hosts', '∞', '∞') }}
-            {{ class_ticket('service') }}
-            {{ class_link('covered by', '∞', '∞') }}
-            {{ class_ticket('contract') }}
-            <div class="stack fork">
-              {{ class_link('signed with', '∞', '1') }}
-              {{ class_link('managed by', '∞', '1') }}
-            </div>
-            <div class="stack">
-              {{ class_ticket('vendor') }}
-              {{ class_ticket('person') }}
-            </div>
-          </div>
-          <div class="outcome" data-view="objects">
-            <p class="answer" aria-live="polite" aria-atomic="true">
-              {{ by_period('Atlas runs in Oslo and Bergen.', 'Atlas ran only in Oslo.') }}
-              <strong>{{ record_name(records.vendor) }}</strong>
-              {{ by_period('supports', 'supported') }} it under contract {{ record_name(records.contract) }}.
-            </p>
-            <a class="map-link" href="#harbour">Explore the map <span aria-hidden="true">↓</span></a>
-          </div>
-          <div class="outcome class-rules" data-view="classes" hidden>
-            <div aria-live="polite">
-              {% for kind in classes %}
-                <p class="answer" data-kind="{{ kind }}" id="rule-{{ kind }}">{{ classes[kind].rule }}</p>
-              {% endfor %}
-            </div>
-            <p class="legend"><strong>1</strong> At most one <strong>∞</strong> No limit</p>
-          </div>
-        </div>
-        <div class="inspection">
-          <div class="container" data-view="objects" aria-live="polite" aria-atomic="true">
-            {% for key in record_keys %}
-              {% set record = records[key] %}
-              <dl id="details-{{ key }}" data-record="{{ key }}">
-                <div><dt>Object · {{ record.kind or key }}</dt><dd>{{ record_name(record) }}</dd></div>
-                <div><dt>{{ record.field }}</dt><dd>{{ record.value }}</dd></div>
-                <div><dt>Maintained in</dt><dd>{{ record.source }}</dd></div>
-                <div><dt>Validation</dt><dd>{{ 'JSON Schema' if record.validated else 'Free-form JSON' }}</dd></div>
-              </dl>
-            {% endfor %}
-          </div>
-          <div class="container" data-view="classes" hidden>
-            {% for kind in classes %}
-              {% set group = classes[kind] %}
-              <dl id="class-{{ kind }}" data-kind="{{ kind }}">
-                <div><dt>Class</dt><dd>{{ kind | capitalize }}</dd></div>
-                <div><dt>Example objects</dt><dd class="members">
-                  {% for key in group.members %}
-                    <button type="button" data-member="{{ key }}" {{ availability(key) }}>{{ record_name(records[key]) }}</button>
-                  {% endfor %}
-                </dd></div>
-                <div><dt>Can link to</dt><dd>{{ group.links }}</dd></div>
-                <div><dt>Validation</dt><dd>{{ 'JSON Schema' if records[group.members[0]].validated else 'Free-form JSON' }}</dd></div>
-              </dl>
-            {% endfor %}
-          </div>
-        </div>
-      </div>
+      <div class="container hero-foot"><span>Schema-bound or schema-free. Connected by design.</span><a href="#idea">Explore your CMDB <span aria-hidden="true">↓</span></a></div>
     </section>
 
-    <section class="chapter" id="connections">
-      <div class="container split">
-        <div>
-          <p class="eyebrow">Relationships · {{ by_period('Today', 'Last year') }}</p>
-          <h2>Who do you call <em>when Atlas goes down?</em></h2>
-          <p>Follow a server to the service it hosts, then find the support contract and the person who manages it. Hubuum brings the relationships of a configuration management database (CMDB) to any inventory.</p>
-          <div class="questions">
-            <details name="question" data-focus="service" data-route="oslo server service secondary bergen" data-past-route="oslo server service" open>
-              <summary>{{ by_period('Where does Atlas run?', 'Where did Atlas run?') }}</summary>
-              <p>{{ by_period('Atlas runs on two servers, web-01 in Oslo and web-02 in Bergen.', 'Atlas ran on one server, web-01 in Oslo.') }}</p>
-            </details>
-            <details name="question" data-focus="contract" data-route="service contract person">
-              <summary><span>Who {{ by_period('manages', 'managed') }} the contract for Atlas?</span></summary>
-              <p>Liv Berg {{ by_period('manages', 'managed') }} {{ record_name(records.contract) }}, the support contract for Atlas.</p>
-            </details>
-            {% for host, site in [('server', 'oslo'), ('secondary', 'bergen')] %}
-              <details name="question" data-focus="{{ site }} {{ host }}" data-route="{{ site }} {{ host }} service" {% if records[host].since %}data-past-route="{{ site }}"{% endif %}>
-                <summary><span>Which service {{ by_period('runs', 'ran') }} in {{ records[site].name }}?</span></summary>
-                <p {{ availability(host) }}>{{ records[host].name }} {{ by_period('hosts', 'hosted') }} Atlas in {{ records[site].name }}.</p>
-                {% if records[host].since %}<p data-period="past" hidden>None. Bergen was in the inventory, but no server ran there yet.</p>{% endif %}
-              </details>
-            {% endfor %}
-            <details name="question" data-focus="vendor" data-route="vendor contract service">
-              <summary><span>What {{ by_period('does', 'did') }} {{ record_name(records.vendor) }} support?</span></summary>
-              <p>{{ record_name(records.vendor) }} {{ by_period('provides', 'provided') }} application support for Atlas under contract {{ record_name(records.contract) }}.</p>
-            </details>
-            <details name="question" data-focus="person" data-route="person contract vendor">
-              <summary><span>Which vendor {{ by_period('does', 'did') }} Liv work with?</span></summary>
-              <p>Liv {{ by_period('manages', 'managed') }} contract {{ record_name(records.contract) }} with {{ record_name(records.vendor) }}.</p>
-            </details>
-          </div>
-        </div>
-        <figure>
-          <div class="controls map-controls">{{ history_switch('Map history') }}</div>
-          <div class="harbour" id="harbour" role="group" aria-label="Explore connected records">
-            <img class="only-fjord" src="{{ 'assets/landing/harbour.svg' | url }}" width="1000" height="800" loading="lazy" alt="An illustrated Oslo waterfront with offices, a server building and a support contract.">
-            <svg viewBox="0 0 1000 800" aria-hidden="true">
-              {# Bend schematic routes around the labels, keeping the same endpoints. #}
-              {% set bends = {
-                "server service": "633,61 754,182",
-                "secondary service": "633,302 753,182",
-                "service contract": "852,356 692,516",
-                "contract vendor": "580,602 694,716",
-                "contract person": "420,516 334,602"
-              } %}
-              {% for source, target in edges %}
-                {% set start = records[source].point | join(',') %}
-                {% set end = records[target].point | join(',') %}
-                <g data-edge="{{ source }} {{ target }}" {{ availability(source if records[source].since else target) }}>
-                  <polyline class="underlay only-fjord" points="{{ start }} {{ end }}"/>
-                  <polyline class="route only-fjord" points="{{ start }} {{ end }}"/>
-                  <polyline class="route schematic" points="{{ start }} {{ bends[source ~ ' ' ~ target] or '' }} {{ end }}"/>
-                </g>
-              {% endfor %}
-            </svg>
-            {% for key in record_keys %}
-              {% set record = records[key] %}
-              <button type="button" class="pin" data-pin="{{ key }}" {{ availability(key) }} disabled
-                      style="left:{{ record.point[0] / 10 }}%;top:{{ record.point[1] / 8 }}%">
-                {{ engraving(record.kind or key) }}
-                <span class="pin-name">{{ record_name(record) }}</span>
-              </button>
-            {% endfor %}
-          </div>
-          <figcaption aria-live="polite">Atlas and its connections in Oslo and Bergen</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="chapter model" id="structure">
-      <div class="container split" id="authority">
-        <div>
-          <p class="eyebrow">Data model</p>
-          <h2>Different sources. <em>One inventory.</em></h2>
-          <p>Manage the Atlas service in Hubuum. Your integrations can bring in servers, locations and people from the systems where you maintain them.</p>
-          <p>Choose JSON Schema validation or free-form JSON for each <strong>class</strong>, regardless of the source. Both servers follow the same schema. Location <strong>objects</strong> can have different fields, so Bergen can include capacity notes that Oslo leaves out.</p>
-          <p>You can also <a href="{{ browser_guide }}#discover-fields-and-suggest-schemas">review a suggested schema</a> based on the fields in your records.</p>
-        </div>
-        <div class="explorer">
-          <div class="sources" role="radiogroup" aria-label="Choose a data source">
-            {% for source, keys in sources %}
-              <label>
-                <input type="radio" name="origin" value="{{ source }}" aria-controls="files-{{ source }}" {% if loop.first %}checked{% endif %}>
-                <img src="{{ ('assets/landing/source-' ~ source ~ '.svg') | url }}" alt="" width="160" height="136" loading="lazy">
-                <span>{{ records[keys[0]].source }}</span>
-              </label>
-            {% endfor %}
-          </div>
-          <svg class="feeds" viewBox="0 0 560 62" preserveAspectRatio="none" aria-hidden="true">
-            {% for source, keys in sources %}
-              <path data-feed="{{ source }}" d="M{{ 70 + loop.index0 * 140 }} 5 C{{ 70 + loop.index0 * 140 }} 43 280 18 280 57"/>
-            {% endfor %}
-          </svg>
-          <div class="folder">
-            <div class="folder-head">
-              {% for source, keys in sources %}
-                <div class="files" id="files-{{ source }}" data-origin="{{ source }}" role="radiogroup" aria-label="Objects from {{ records[keys[0]].source }}">
-                  {% for key in keys %}
-                    <label {{ availability(key) }}>
-                      <input type="radio" name="model" value="{{ key }}" data-system="{{ source }}" aria-controls="model-{{ key }}" {% if key == 'service' %}checked{% endif %}>
-                      {{ record_name(records[key]) }}
-                    </label>
-                  {% endfor %}
-                </div>
-              {% endfor %}
-              <div class="controls">
-                <div class="segments" role="radiogroup" aria-label="Display object data">
-                  <label><input type="radio" name="format" value="fields" checked>Fields</label>
-                  <label><input type="radio" name="format" value="json">JSON</label>
-                </div>
-              </div>
-            </div>
-            <div class="papers" aria-live="polite">
-              {% for key in record_keys %}
-                {% set record = records[key] %}
-                <article id="model-{{ key }}" data-model="{{ key }}">
-                  <header>
-                    {{ engraving(record.kind or key) }}
-                    <h3><span class="eyebrow">{{ record.kind or key }}</span>{{ record_name(record) }}</h3>
-                    <span class="validation">
-                      {% if record.validated %}
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5Z"/><path d="m8 11 3 3 5-6"/></svg>JSON Schema
-                      {% else %}
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 21 2-6L18 2l4 4L9 19Zm12-16 4 4M13 21h9"/></svg>Free-form JSON
-                      {% endif %}
-                    </span>
-                  </header>
-                  <dl data-format="fields" hidden></dl>
-                  <pre data-format="json"><code>{
-  {{ samples[key] }}
-}</code></pre>
-                  <footer>
-                    {% if key == 'service' %}
-                      {{ by_period('Runs on', 'Ran on') }} {{ related('server') }} {{ related('secondary') }}
-                    {% elif key == 'contract' %}
-                      Signed with {{ related('vendor') }} <span>Managed by</span> {{ related('person') }}
-                    {% elif key == 'vendor' %}
-                      {{ by_period('Supports', 'Supported') }} {{ related('service') }} under {{ related('contract') }}
-                    {% elif key in servers %}
-                      {{ by_period('Hosts', 'Hosted') }} {{ related('service') }} in {{ related('oslo' if key == 'server' else 'bergen') }}
-                    {% elif key == 'person' %}
-                      {{ by_period('Manages', 'Managed') }} {{ related('contract') }}
-                    {% elif key == 'oslo' %}
-                      Home to {{ related('server') }}
-                    {% else %}
-                      {{ by_period('Home to', 'No server at this location yet') }} {{ related('secondary') }}
-                    {% endif %}
-                  </footer>
-                </article>
-              {% endfor %}
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="container rules">
-        <div>
-          <h3>Set rules for connections</h3>
-          <p>Link classes to define which types of objects can connect. For example, limit each server to one location while allowing a location to contain many servers.</p>
-        </div>
-        <div>
-          <h3>See what changed</h3>
-          <p>Find out when Atlas expanded to Bergen or which agreement covered it last year. <a href="{{ browser_guide }}#historical-navigation-and-context">Browse historical relationships</a> to follow links as they existed at a particular time.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="chapter" id="ecosystem">
-      <div class="container split">
-        <div>
-          <p class="eyebrow">Ecosystem</p>
-          <h2>Pick your tools. <em>Use one API.</em></h2>
-          <p>Host Hubuum on your own infrastructure. Browse records in the web interface, search from the terminal or write an integration. All use the same API.</p>
-          <p>Organise records into collections and grant access to people and service accounts through groups.</p>
-          <a class="more" href="{{ 'get-started/' | url }}">All getting started guides <span aria-hidden="true">↗</span></a>
-        </div>
-        <nav class="tools" aria-label="Product documentation">
-          {% for slug, title, detail in [
-            ('hubuum', 'Hubuum Server', 'Deploy the server and explore the REST API.'),
-            ('hubuum-frontend', 'Web frontend', 'Edit records, follow relations and run reports.'),
-            ('hubuum-cli', 'Command line', 'Search your inventory and script changes.'),
-            ('hubuum-client-rust', 'Rust client', 'Build typed integrations in Rust.'),
-            ('hubuum-client-python', 'Python client', 'Automate workflows with Python.')
-          ] %}
-            <a href="https://hubuum.github.io/{{ slug }}/"><span><strong>{{ title }}</strong>{{ detail }}</span><span aria-hidden="true">↗</span></a>
-          {% endfor %}
-        </nav>
-      </div>
-    </section>
-    <section class="closing night">
+    <section class="chapter introduction" id="idea">
       <div class="container">
-        <div>
-          <p class="eyebrow">Get started</p>
-          <h2>Try the <em>Atlas inventory.</em></h2>
-          <p>Load ten example records on your own server. Follow Atlas from its servers to their locations, then add your own classes for contracts and vendors.</p>
-          <div class="actions">
-            <a class="button" href="{{ server_guide }}example-dataset/">Explore the Atlas dataset <span aria-hidden="true">↗</span></a>
-            <a class="more" href="{{ server_guide }}first-server/">Run your first server <span aria-hidden="true">↗</span></a>
+        <div class="section-label"><span>01 / Your configuration management database</span><span class="section-rule"></span><span>Yours to shape.</span></div>
+        <div class="intro-grid">
+          <h2>A place for the data<br><em>that matters.</em></h2>
+          <div class="section-copy"><p class="lead">Services, infrastructure, and the things only your organisation manages.</p><p>Hubuum is a configuration management database (CMDB) for your world. Define resource classes and store the JSON data that matters to you.</p></div>
+        </div>
+        <div class="resource-types" aria-label="Examples of resource types you can define"><span>Services</span><span>Infrastructure</span><span>Configuration</span><span>Organisational data</span><span class="custom-type">Your own concepts <span aria-hidden="true">+</span></span></div>
+      </div>
+    </section>
+
+    <section class="chapter authority-section" id="authority">
+      <div class="container">
+        <div class="section-label"><span>02 / Authority where it belongs</span><span class="section-rule"></span><span>Different sources. A shared inventory.</span></div>
+        <div class="authority-heading"><h2>Authoritative here.<br>Authoritative elsewhere.<br><em>Together in Hubuum.</em></h2><p>One inventory for records you own and data whose authority stays elsewhere.</p></div>
+        <div class="authority-grid">
+          <article class="authority-card"><span class="eyebrow">Data you maintain in Hubuum</span><h3>Make it the source of truth.</h3><p>Maintain your service catalogue, organisational data, or custom inventory directly in Hubuum.</p></article>
+          <article class="authority-card"><span class="eyebrow">Data you bring from other systems</span><h3>Keep its authority upstream.</h3><p>Bring in reference data without moving its source of truth. Your integrations collect and refresh it.</p></article>
+        </div>
+        <div class="authority-bridge"><span aria-hidden="true"></span><svg class="brand-mark" viewBox="-32 -35 64 60" aria-hidden="true"><g transform="translate(0 0) scale(1)" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M-14-10 0-18 14-10 14 7 0 15-14 7Z M-14-10 0-2 14-10 M0-2V15 M0-18V-27 M14 7 23 12 M-14 7-23 12"/><circle cx="0" cy="-30" r="3"/><circle cx="26" cy="14" r="3"/><circle cx="-26" cy="14" r="3"/></g></svg><strong>One CMDB. Both kinds of data.</strong><span aria-hidden="true"></span></div>
+      </div>
+    </section>
+
+    <section class="chapter structure-section" id="structure">
+      <div class="container">
+        <div class="section-label"><span>03 / Choose the structure</span><span class="section-rule"></span><span>Bound or free. Side by side.</span></div>
+        <div class="structure-heading"><h2>Structure where you need it.<br><em>Freedom where you don’t.</em></h2><p>Each class sets its objects’ schema policy: validate with JSON Schema, or leave the data schema-free.</p></div>
+        <div class="schema-grid">
+          <article class="schema-card schema-bound"><div class="schema-card-heading"><span class="schema-glyph" aria-hidden="true">▦</span><div><span class="eyebrow">Schema-bound</span><h3>A shape you can rely on.</h3></div></div><p>Validate with the <a href="https://json-schema.org/specification">JSON Schema standard</a>.</p><div class="record-example"><div class="record-title"><strong>Service / Atlas</strong><span>Example data</span></div><dl><div><dt>owner <span>required string</span></dt><dd>Platform</dd></div><div><dt>tier <span>integer · 1–3</span></dt><dd>1</dd></div><div><dt>availability <span>number · 0–100%</span></dt><dd>99.9</dd></div><div><dt>enabled <span>boolean</span></dt><dd>true</dd></div><div><dt>tags <span>array of strings</span></dt><dd>["api", "public"]</dd></div><div><dt>support <span>nested object</span></dt><dd>{"hours": "24/7"}</dd></div></dl></div></article>
+          <article class="schema-card schema-free"><div class="schema-card-heading"><span class="schema-glyph" aria-hidden="true">{ }</span><div><span class="eyebrow">Schema-free</span><h3>Room for what comes next.</h3></div></div><p>Let JSON data evolve as your ideas take shape.</p><div class="record-example"><div class="record-title"><strong>Context / Research notes</strong><span>Example data</span></div><pre><code>{
+  "purpose": "Explore new hosting",
+  "questions": ["Capacity?", "Location?"],
+  "candidate": true
+}</code></pre></div></article>
+        </div>
+        <p class="schema-common">Authority and structure are independent.<br> Either approach supports <strong>authoritative records</strong> and <strong>reference data</strong>.</p>
+      </div>
+    </section>
+
+    <section class="chapter connection-section" id="connections">
+      <div class="container">
+        <div class="section-label"><span>04 / Bind objects through relations</span><span class="section-rule"></span><span>Make the context useful.</span></div>
+        <div class="connection-heading"><h2>Objects hold the facts.<br><em>Relationships provide<br>the context.</em></h2><p>Connect objects across resource types,<br> sources, and schema choices.</p></div>
+        <div class="connection-grid">
+          <div class="model-figure"><img src="{{ 'assets/landing/relationships-orbit.svg' | url }}" loading="lazy" alt="Example: schema-bound service Atlas, authoritative in Hubuum, runs on schema-bound server web-01 from an upstream source. Atlas is described by schema-free research notes owned in Hubuum. The server is located in Oslo, represented by schema-free reference data from upstream."><span class="figure-caption">Atlas inventory · a few connected objects</span></div>
+          <div class="model-story">
+            <div class="model-tabs" role="tablist" aria-label="Explore the model">
+              <button type="button" id="tab-classes" role="tab" aria-controls="panel-classes" aria-selected="true">Classes</button>
+              <button type="button" id="tab-model" role="tab" aria-controls="panel-model" aria-selected="false" tabindex="-1">Objects</button>
+              <button type="button" id="tab-connect" role="tab" aria-controls="panel-connect" aria-selected="false" tabindex="-1">Relations</button>
+              <button type="button" id="tab-use" role="tab" aria-controls="panel-use" aria-selected="false" tabindex="-1">Access</button>
+            </div>
+            <div id="panel-classes" class="model-panel" role="tabpanel" aria-labelledby="tab-classes" tabindex="0"><span class="eyebrow">Your world. Your resource types.</span><h3>Define the classes.<br>Shape your model.</h3><p>Classes define your resource types: services, servers, or your own concepts. Choose a schema for each, or keep its objects schema-free.</p><div class="example-detail"><span>Service</span><strong>Schema-bound catalogue</strong><span>Server</span><strong>Schema-bound inventory</strong><span>Context</span><strong>Free-form notes</strong></div></div>
+            <div id="panel-model" class="model-panel" role="tabpanel" aria-labelledby="tab-model" tabindex="0"><span class="eyebrow">Different content. A common model.</span><h3>A place for every<br>kind of resource.</h3><p>Every object belongs to a class and holds JSON data under its schema policy. Atlas is a Service; web-01 is a Server.</p><div class="example-detail"><span>Service</span><strong>Atlas · schema-bound</strong><span>Context</span><strong>Research notes · schema-free</strong><span>Connection</span><strong>Atlas is described by the notes</strong></div></div>
+            <div id="panel-connect" class="model-panel" role="tabpanel" aria-labelledby="tab-connect" tabindex="0"><span class="eyebrow">Facts become context</span><h3>Bring the objects<br>into relation.</h3><p>Class relations connect resource types. Object relations connect instances: Atlas runs on web-01, which is located in Oslo.</p><div class="example-detail"><span>Service</span><strong>Atlas</strong><span>Runs on</span><strong>web-01</strong><span>Located in</span><strong>Oslo</strong></div></div>
+            <div id="panel-use" class="model-panel" role="tabpanel" aria-labelledby="tab-use" tabindex="0"><span class="eyebrow">A shared model. Intentional access.</span><h3>Give people the<br>access they need.</h3><p>Organise resources in collections. Group permissions give people and service accounts the access they need.</p><div class="example-detail"><span>Organise</span><strong>Collections</strong><span>People</span><strong>Users and groups</strong><span>Automation</span><strong>Service accounts</strong></div></div>
+            <a class="text-link" href="https://hubuum.github.io/hubuum/">Explore the server documentation <span aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <svg class="emblem" viewBox="0 0 650 440" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round">
-          <g stroke-width="4">
-            {% for offset in range(0, 120, 12) %}
-              <path opacity="{{ (120 - offset) / 120 }}" transform="translate(0 {{ offset }})" d="M0 282H116L181 217H460L525 152H660"/>
-            {% endfor %}
-          </g>
-          <circle cx="320" cy="220" r="188" fill="var(--orbit-night)" stroke-width="2"/>
-          <circle cx="320" cy="220" r="176" stroke-width="2" stroke-dasharray="2 8"/>
-          <g transform="translate(320 248) scale(5)" stroke-width="1.4">
-            <path fill="currentColor" d="M-14-10 0-18 14-10 0-2Z"/>
-            <path d="M-14-10 0-18 14-10 14 7 0 15-14 7Z M0-2V15 M0-18V-27 M14 7 23 12 M-14 7-23 12"/>
-            <circle cx="0" cy="-30" r="3"/><circle cx="26" cy="14" r="3"/><circle cx="-26" cy="14" r="3"/>
-          </g>
-        </svg>
       </div>
+    </section>
+
+    <section class="chapter ecosystem-section" id="ecosystem">
+      <div class="container">
+        <div class="section-label"><span>05 / One connected ecosystem</span><span class="section-rule"></span><span>Choose your way in.</span></div>
+        <div class="ecosystem-heading"><h2>One CMDB.<br><em>Many ways to work.</em></h2><p>Search, import, export, and build through one API.</p></div>
+        <div class="ecosystem-grid">
+          <a class="ecosystem-server" href="https://hubuum.github.io/hubuum/"><span class="eyebrow">The foundation</span><svg class="brand-mark" viewBox="-32 -35 64 60" aria-hidden="true"><g transform="translate(0 0) scale(1)" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M-14-10 0-18 14-10 14 7 0 15-14 7Z M-14-10 0-2 14-10 M0-2V15 M0-18V-27 M14 7 23 12 M-14 7-23 12"/><circle cx="0" cy="-30" r="3"/><circle cx="26" cy="14" r="3"/><circle cx="-26" cy="14" r="3"/></g></svg><h3>Hubuum Server</h3><p>Classes, objects, relations, and permissions. One API for your CMDB.</p><span class="text-link">Deploy and explore <span aria-hidden="true">↗</span></span></a>
+          <div class="ecosystem-tools">
+            <a href="https://hubuum.github.io/hubuum-frontend/"><span class="tool-icon" aria-hidden="true">▦</span><div><h3>Web frontend</h3><p>A window into your inventory.</p></div><span aria-hidden="true">↗</span></a>
+            <a href="https://hubuum.github.io/hubuum-cli/"><span class="tool-icon" aria-hidden="true">⌘</span><div><h3>Command line</h3><p>Explore, script, and automate.</p></div><span aria-hidden="true">↗</span></a>
+            <a href="https://hubuum.github.io/hubuum-client-rust/"><span class="tool-icon code-icon" aria-hidden="true">Rs</span><div><h3>Rust client</h3><p>Typed access for your applications.</p></div><span aria-hidden="true">↗</span></a>
+            <a href="https://hubuum.github.io/hubuum-client-python/"><span class="tool-icon code-icon" aria-hidden="true">Py</span><div><h3>Python client</h3><p>Connect your Python workflows.</p></div><span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing">
+      <div class="container closing-inner"><div><p class="eyebrow">Open source. Self-hosted. Yours to shape.</p><h2>Your data belongs.<br><em>Give it a model.</em></h2><div class="actions"><a class="button primary" href="{{ 'get-started/' | url }}">Get started <span aria-hidden="true">↗</span></a><a class="button quiet" href="https://github.com/hubuum/hubuum">Explore on GitHub <span aria-hidden="true">↗</span></a></div></div><img src="{{ 'assets/landing/orbit.svg' | url }}" loading="lazy" alt="" class="closing-art"></div>
     </section>
   </main>
-  <footer class="site-footer">
-    <div class="container">
-      <div>
-        {{ brand() }}
-        <p>Open-source inventory and configuration management database (CMDB)</p>
-      </div>
-      <div>
-        <nav aria-label="Footer">
-          <a href="https://hubuum.github.io/hubuum/">Documentation</a>
-          <a href="{{ 'community/' | url }}">Community</a>
-          <a href="https://github.com/hubuum">GitHub</a>
-          <a href="https://github.com/hubuum/hubuum/blob/main/LICENSE">MIT licence</a>
-        </nav>
-        <p>Pre-1.0 · For evaluation and early deployments</p>
-      </div>
-    </div>
-  </footer>
+  <footer class="site-footer"><div class="container footer-inner"><div><a class="brand" href="#main"><svg class="brand-mark" viewBox="-32 -35 64 60" aria-hidden="true"><g transform="translate(0 0) scale(1)" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M-14-10 0-18 14-10 14 7 0 15-14 7Z M-14-10 0-2 14-10 M0-2V15 M0-18V-27 M14 7 23 12 M-14 7-23 12"/><circle cx="0" cy="-30" r="3"/><circle cx="26" cy="14" r="3"/><circle cx="-26" cy="14" r="3"/></g></svg><span>hubuum</span></a><p>A flexible CMDB for your data, on your terms.</p></div><div class="footer-meta"><nav aria-label="Footer"><a href="https://hubuum.github.io/hubuum/">Documentation</a><a href="{{ 'community/' | url }}">Community</a><a href="https://github.com/hubuum">GitHub</a><a href="https://github.com/hubuum/hubuum/blob/main/LICENSE">MIT licence</a></nav><p>Open source · Pre-1.0 · For evaluation and early deployments</p></div></div></footer>
 </body>
 </html>

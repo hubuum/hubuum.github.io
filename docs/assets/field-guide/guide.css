@@ -157,8 +157,8 @@ h1 em, .copy h2 em { display: block; }
 /* The open guide. */
 .chapter { padding-block: var(--space); position: relative; }
 .chapter .label { color: var(--rust); }
-#explore { background: #fff8e9; overflow: hidden; isolation: isolate; }
-#explore::before, #automation::before {
+#model { background: #f6ead2; isolation: isolate; }
+#model::before, #automation::before {
   content: '';
   position: absolute;
   z-index: -1;
@@ -167,17 +167,34 @@ h1 em, .copy h2 em { display: block; }
   opacity: .18;
   mask-image: linear-gradient(90deg, transparent 46%, black 84%);
 }
-#explore .wrap { display: flex; align-items: center; justify-content: space-between; }
-.words { width: 66%; }
+#explore {
+  scroll-margin-top: var(--space);
+  grid-template-columns: 1.05fr 1fr;
+  gap: 1.65rem 6vw;
+}
+.words { align-self: end; }
+.model-note {
+  align-self: start;
+  border-top: 1px solid var(--rule);
+  padding-top: 1.35rem;
+  color: var(--ink);
+  font-size: clamp(.95rem, 1.24vw, 1.12rem);
+  line-height: 1.55;
+}
+.model-note .text-link { margin-top: .5rem; }
+.model-note p + p { margin-top: .7em; }
+.model-links { display: flex; gap: 0 1.6rem; flex-wrap: wrap; }
+.model-note p { text-wrap: pretty; }
 .sentence {
-  margin: .5em 0 .65em;
-  font: 400 clamp(2.5rem, 4.7vw, 5rem)/1.16 var(--serif);
-  letter-spacing: -.046em;
-  min-height: 3.48em;
+  margin: .45em 0 .55em;
+  font: 400 clamp(2rem, 3.6vw, 3.95rem)/1.15 var(--serif);
+  letter-spacing: -.045em;
+  min-height: 4.6em;
+  align-content: center;
   text-wrap: balance;
 }
 .sentence em { margin-right: .07em; }
-.sentence button {
+.sentence button, .record dd button {
   letter-spacing: inherit;
   white-space: nowrap;
   color: var(--rust);
@@ -185,13 +202,12 @@ h1 em, .copy h2 em { display: block; }
   text-decoration-thickness: .028em;
   text-underline-offset: .105em;
 }
-.sentence button:is(:hover, :focus-visible) { color: var(--pine); background: #ffdfb6; }
-.sentence-tools { display: flex; align-items: center; gap: 1.5rem; color: var(--ink); font-size: clamp(.94rem, 1.2vw, 1.18rem); }
+.record dd button { text-underline-offset: .2em; text-decoration-thickness: 1px; }
+:is(.sentence, .record dd) button:is(:hover, :focus-visible) { color: var(--pine); background: #ffdfb6; }
+.hint { color: var(--ink); font-size: var(--size); text-wrap: pretty; }
+.sentence-tools { display: flex; align-items: center; justify-content: space-between; gap: .8rem; font-size: clamp(.94rem, 1.2vw, 1.12rem); }
 .reset { display: inline-flex; align-items: center; gap: .5em; flex-shrink: 0; padding: .45em .85em; border: 1px solid; border-radius: 4px; min-height: 44px; }
 .reset span { font: 1.25em/1 Arial, sans-serif; }
-.compass { width: 29%; position: relative; }
-.compass img { display: block; width: 100%; height: auto; }
-.compass svg { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform .8s cubic-bezier(.3,1.5,.44,1); transform: rotate(32deg); }
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: min(9vw, 10rem); align-items: center; }
 .copy h2, .closing h2 {
   font-size: clamp(2.9rem, 4.8vw, 5.3rem);
@@ -203,16 +219,12 @@ h1 em, .copy h2 em { display: block; }
 .copy p + p, .copy .text-link { margin-top: 1em; }
 
 /* Index tabs and a ruled object card. */
-#model {
-  background: #f3e6cc;
-  border-top: 1px solid var(--rule);
-}
-#model .copy { grid-column: 2; }
-#model h2 em { color: var(--rust); }
-#history { grid-column: 1; grid-row: 1; }
+#history { grid-area: 1 / 2 / 3 / 3; scroll-margin-top: var(--space); }
 .files { display: flex; align-items: flex-end; position: relative; z-index: 1; gap: 3px; }
 .files button {
-  padding: .75em 1.35em;
+  flex: 1 0 auto;
+  font-size: clamp(.8rem, 1.18vw, 1.12rem);
+  padding: .75em .4em;
   min-height: 46px;
   font-weight: 600;
   border-radius: 6px 6px 0 0;
@@ -225,7 +237,7 @@ h1 em, .copy h2 em { display: block; }
   position: relative;
   padding: clamp(1.6rem, 3.2vw, 3.5rem);
   background: var(--paper);
-  border-radius: 0 4px 4px 4px;
+  border-radius: 0 0 4px 4px;
   box-shadow: 0 1px 2px #37200825, 0 9px 0 -3px #eee0bf, 0 10px 2px -3px #51360630, 0 19px 32px #42260d18;
 }
 .folio { display: flex; align-items: center; justify-content: space-between; font-weight: 500; }
@@ -309,7 +321,6 @@ footer nav { font-size: 1rem; gap: 1.5rem; flex-wrap: wrap; }
   .mast .wrap { gap: 1.25rem; }
   .descriptor { font-size: .8rem; max-width: 23ch; padding-left: 1rem; }
   .split { gap: 6vw; }
-  .files button { padding-inline: 1.1em; }
   .feed { width: 89%; }
   .dispatch { padding-inline: 7%; font-size: .92rem; }
   .message { min-height: 7.45em; }
@@ -329,9 +340,8 @@ footer nav { font-size: 1rem; gap: 1.5rem; flex-wrap: wrap; }
   .route .arrow { width: 1.8rem; }
   .story-copy { width: 51%; }
   .panorama .wrap { padding-top: 2.8rem; }
-  .sentence { font-size: 4.9vw; }
-  .sentence-tools { gap: 1rem; }
-  .files button { font-size: .91rem; padding-inline: 1em; }
+  #explore { column-gap: 4vw; }
+  .files button { padding-inline: .27em; }
   .copy h2 { font-size: 4.9vw; }
   .record dl div { font-size: .95rem; }
   #automation .split { gap: 3vw; grid-template-columns: 1fr 1fr; }
@@ -357,17 +367,21 @@ footer nav { font-size: 1rem; gap: 1.5rem; flex-wrap: wrap; }
   .route button[aria-pressed=true] span::before { display: none; }
   .route button[aria-pressed=true] { text-decoration: underline; text-underline-offset: .24em; }
   .route .arrow { display: none; }
-  .words { width: 100%; }
-  .compass { position: absolute; right: 5.5%; top: 2rem; width: clamp(4.85rem, 16vw, 6.5rem); }
-  #explore::before { opacity: .09; background-position: left 30%; }
-  .sentence { font-size: clamp(2.05rem, 7.5vw, 3.28rem); line-height: 1.2; min-height: 3.65em; margin-block: 1.1em .75em; }
-  .sentence-tools { justify-content: space-between; font-size: .916rem; }
+  #model { padding-block: 2rem; }
+  #model::before { opacity: .09; background-position: right 70%; }
+  #explore { grid-template-columns: 1fr; gap: 1.5rem; scroll-margin-top: 2rem; }
+  #history { grid-area: auto; scroll-margin-top: 2rem; }
+  .sentence { font-size: clamp(1.8rem, 7.5vw, 2.6rem); line-height: 1.2; min-height: 3.6em; margin-block: .4em; }
+  .hint { font-size: .93rem; }
+  .sentence-tools { font-size: .91rem; }
   .split, #automation .split { grid-template-columns: 1fr; gap: 2.5rem; }
-  #model .copy, #history { grid-area: auto; }
-  #model .copy h2, #automation h2, .closing h2 { font-size: clamp(2.36rem, 8.8vw, 3.6rem); }
-  .record { padding: 1.9rem 6.8%; }
+  #automation h2, .closing h2 { font-size: clamp(2.36rem, 8.8vw, 3.6rem); }
+  .record { padding: 1.4rem 6%; }
+  .record dl div { padding-block: .48em; }
+  .timeline { margin-top: .75rem; padding-top: .9rem; }
+  .timeline input { height: 44px; }
   .record h3 { font-size: 2.2rem; }
-  .files button { flex: 1; }
+  .files button { font-size: clamp(.76rem, 3.25vw, .95rem); }
   .files button:focus-visible { outline-offset: -5px; }
   .feed { width: 88%; }
   .printer { max-width: 29rem; }
@@ -388,7 +402,6 @@ footer nav { font-size: 1rem; gap: 1.5rem; flex-wrap: wrap; }
   .menu summary { padding-left: 0; font-size: .9rem; white-space: nowrap; }
   .route button { letter-spacing: -.04em; }
   .route button span { letter-spacing: -.018em; }
-  .files button { padding-inline: .65em; }
   .sentence { min-height: 4.8em; }
   .dispatch dl { font-size: .79rem; }
   .message { min-height: 7.45em; }
@@ -404,10 +417,10 @@ footer nav { font-size: 1rem; gap: 1.5rem; flex-wrap: wrap; }
   .route button { font-size: .835rem; }
   .route button span { font-size: .65rem; }
   .timeline div { font-size: .72rem; }
-  .compass { width: 4.25rem; top: 2.4rem; }
-  .sentence { font-size: 1.88rem; }
-  .reset { font-size: .85rem; }
-  .files button { font-size: .825rem; }
+  .sentence { font-size: 1.65rem; }
+  .sentence-tools { font-size: .84rem; gap: .5rem; }
+  .files { gap: 2px; }
+  .files button { padding-inline: .16em; font-size: .72rem; }
   .record dl div { font-size: .85rem; }
   .feed { width: 93%; }
   .dispatch { padding-inline: 6%; }
@@ -417,5 +430,5 @@ footer nav { font-size: 1rem; gap: 1.5rem; flex-wrap: wrap; }
   html { scroll-behavior: smooth; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .art img, .compass svg { transition: none; }
+  .art img { transition: none; }
 }

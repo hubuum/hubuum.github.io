@@ -1,8 +1,10 @@
 ---
-title: Hubuum — Interactive inventory demo
-template: discovery.html
+title: Explore the observatory — Hubuum interactive demo
+template: field-guide.html
+interactive: true
 ---
 
-Explore the fictional Atlas inventory, compare its history and simulate an event.
+Explore the observatory’s equipment, contracts, people, groups and sites.
+Follow relationships through time and simulate a webhook with a local message template.
 
 [Return to Hubuum](index.md).

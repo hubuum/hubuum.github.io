@@ -1,4 +1,4 @@
-import { cardAt, dates, dispatches, inventory, subjects } from './observatory.js';
+import { dates, dispatches, guideAt, inventory } from './observatory.js';
 
 const menu = document.querySelector('.menu');
 document.addEventListener('click', event => {
@@ -31,9 +31,9 @@ function guide() {
   const images = document.querySelectorAll('.art img');
   const plates = [
     [copy.querySelector('.label').textContent, 'Who keeps this', 'dish online?',
-      copy.querySelector('.intro').textContent, 'Find its contract'],
+      copy.querySelector('.intro').textContent, next.querySelector('span').textContent],
     [`Procurement / ${contract.number}`, 'Covered by', `${contract.name}.`,
-      `Contract ${contract.number} covers on-site repairs. Northstar needs the contract manager’s approval to send a technician.`, 'Find the manager'],
+      `Contract ${contract.number} covers on-site repairs for Antennas 07 and 12. Northstar needs the manager’s approval to send a technician.`, 'Find the manager'],
     [`${manager.source} / ${manager.group}`, 'Talk to', `${manager.name}.`,
       `Ingrid can approve the repair. Email ${manager.email} and mention ${antenna.name} and contract ${contract.number}.`],
   ];
@@ -57,86 +57,133 @@ function guide() {
   next.addEventListener('click', () => choose(current + 1));
 }
 
-function explore() {
-  const line = document.querySelector('.sentence');
-  const reset = document.querySelector('.reset');
-  const needle = document.querySelector('.compass svg');
-  function follow(id, keyboard = false) {
-    const [name, first, a, second, b, end = ''] = subjects[id];
-    function link(key) {
-      const button = document.createElement('button');
-      button.textContent = subjects[key][0];
-      button.addEventListener('click', event => follow(key, event.detail === 0));
-      return button;
-    }
-    const subject = document.createElement('em');
-    subject.textContent = name;
-    line.replaceChildren(subject, first, link(a), second, link(b), end + '.');
-    if (keyboard) line.querySelector('button').focus({ preventScroll: true });
-    reset.disabled = id === 'antenna';
-    needle.style.transform = `rotate(${32 + Object.keys(subjects).indexOf(id) * 60}deg)`;
-  }
-  follow('antenna');
-  document.querySelector('.continue').addEventListener('click', () => follow('manager'));
-  reset.addEventListener('click', event => follow('antenna', event.detail === 0));
-  document.querySelector('.sentence-tools').hidden = false;
-}
-
 function rows(list, values) {
   list.replaceChildren(...Object.entries(values).map(([label, value]) => {
     const row = document.createElement('div');
     const term = document.createElement('dt');
     const detail = document.createElement('dd');
     term.textContent = label;
-    detail.textContent = value;
+    detail.append(value);
     row.append(term, detail);
     return row;
   }));
 }
 
-function historyCard() {
-  let record = 0;
+export function explore(onSelection) {
+  const line = document.querySelector('.sentence');
+  const reset = document.querySelector('.reset');
+  const files = document.querySelector('.files');
   const when = document.querySelector('#when');
-  function render() {
+  const demo = document.querySelector('.open-demo');
+  const params = new URLSearchParams(location.search);
+  let selected = 'antenna';
+  const snapshots = dates.map((_, period) => guideAt(period));
+  if (onSelection) {
+    const key = params.get('object');
+    const period = params.get('period');
+    if (key && Object.hasOwn(snapshots[0].records, key)) selected = key;
+    if (period && dates.some((_, index) => String(index) === period)) when.value = period;
+  }
+  const tabs = snapshots[0].shortcuts.map((key, index) => {
+    const tab = document.createElement('button');
+    tab.type = 'button';
+    tab.textContent = snapshots[0].records[key].kind;
+    tab.addEventListener('click', () => {
+      const view = snapshots[when.valueAsNumber];
+      if (view.records[selected].kind !== tab.textContent) render(view.shortcuts[index]);
+    });
+    files.append(tab);
+    return tab;
+  });
+
+  function open(key, period = when.valueAsNumber) {
+    when.value = period;
+    render(key);
+  }
+
+  function render(id, keyboard = false) {
+    selected = id;
     const period = when.valueAsNumber;
-    const { name, kind, fields } = cardAt(record, period);
+    const { records } = snapshots[period];
+    const { name, kind, fields, sentence, query } = records[id];
+
+    const subject = document.createElement('em');
+    subject.textContent = name;
+    function recordLink(target) {
+      const link = document.createElement('button');
+      link.type = 'button';
+      link.textContent = records[target].name;
+      link.addEventListener('click', event => render(target, event.detail === 0));
+      return link;
+    }
+    const parts = sentence.map(part => typeof part === 'string' ? part : recordLink(part.id));
+    line.replaceChildren(subject, ...parts, '.');
+    if (keyboard) line.querySelector('button').focus({ preventScroll: true });
+    reset.disabled = id === 'antenna' && period === dates.length - 1;
+    tabs.forEach(tab => tab.setAttribute('aria-pressed', String(kind === tab.textContent)));
     document.querySelector('#class-name').textContent = kind;
     document.querySelector('.record h3').textContent = name;
-    rows(document.querySelector('.record dl'), fields);
+    const details = { ...fields };
+    if (query) {
+      const result = document.createDocumentFragment();
+      query.ids.forEach((target, index) => {
+        if (index) result.append(', ');
+        result.append(recordLink(target));
+      });
+      details[query.label] = query.ids.length ? result : 'None';
+    }
+    if (onSelection) {
+      for (const [key, value] of Object.entries(records[id].data)) {
+        const label = key[0].toUpperCase() + key.slice(1);
+        if (value !== name && !(label in details)) details[label] = value;
+      }
+    }
+    rows(document.querySelector('.record dl'), details);
     when.setAttribute('aria-valuetext', dates[period]);
     document.querySelector('.timeline output').textContent = dates[period];
+    if (demo) demo.search = new URLSearchParams({ object: id, period });
+    onSelection?.({ id, period, records, open });
   }
-  choices('.files', index => {
-    record = index;
-    render();
-  });
-  when.addEventListener('input', render);
+  function showToday(id, keyboard) {
+    when.value = when.max;
+    render(id, keyboard);
+  }
+  when.addEventListener('input', () => render(selected));
+  reset.addEventListener('click', event => showToday('antenna', event.detail === 0));
+  document.querySelector('.continue')?.addEventListener('click', () => showToday('ingrid'));
+
+  render(selected);
+  files.hidden = false;
+  reset.hidden = false;
+  document.querySelector('.hint').hidden = false;
   document.querySelector('.timeline').hidden = false;
-  render();
 }
 
-function automation() {
+export function printer() {
   const ticket = document.querySelector('.dispatch');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   let printing;
-  function print(index, animate = true) {
-    const { title, to, message, sources } = dispatches[index];
-    ticket.querySelector('.serial').textContent = `№ 00${index + 1}`;
-    ticket.querySelector('.recipient').textContent = 'To ' + to;
+  return ({ title, to, message, sources }, index, animate = true) => {
+    ticket.querySelector('.serial').textContent = '№ ' + String(index + 1).padStart(3, '0');
+    ticket.querySelector('.recipient').textContent = to ? 'To ' + to : 'No delivery';
     ticket.querySelector('h3').textContent = title;
     ticket.querySelector('.message').textContent = message;
     rows(ticket.querySelector('dl'), sources);
+    const count = Object.keys(sources).length;
+    ticket.querySelector('.stub span').textContent = count + (count === 1 ? ' source' : ' sources') +
+      (to ? ' · 1 message' : ' · 0 messages');
     printing?.cancel();
     if (animate && !reduced.matches) {
       printing = ticket.animate([{ transform: 'translateY(-100%)' }, { transform: 'translateY(0)' }],
         { duration: 560, easing: 'cubic-bezier(.23,.45,.36,1)' });
     }
-  }
-  choices('.events', print);
-  print(0, false);
+  };
 }
 
-guide();
-explore();
-historyCard();
-automation();
+if (document.querySelector('#story')) {
+  guide();
+  explore();
+  const print = printer();
+  choices('.events', index => print(dispatches[index], index));
+  print(dispatches[0], 0, false);
+}
