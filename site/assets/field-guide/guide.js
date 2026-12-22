@@ -1,4 +1,4 @@
-import { dates, dispatches, guideAt, inventory } from './observatory.js';
+import { dates, guideAt, inventory } from './observatory.js';
 
 const menu = document.querySelector('.menu');
 document.addEventListener('click', event => {
@@ -11,20 +11,20 @@ menu.addEventListener('keydown', event => {
   }
 });
 
-function choices(selector, select) {
+export function choices(selector, select) {
   const group = document.querySelector(selector);
   const buttons = [...group.querySelectorAll('button')];
   function choose(index) {
     buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
-    select(index);
+    select(index, buttons[index]);
   }
   buttons.forEach((button, i) => button.addEventListener('click', () => choose(i)));
   group.hidden = false;
   return choose;
 }
 
-function guide() {
-  const { antenna, contract, manager } = inventory();
+export function guide() {
+  const { contract, manager } = inventory();
   const copy = document.querySelector('.story-copy');
   const next = document.querySelector('.next');
   const more = document.querySelector('.continue');
@@ -33,9 +33,9 @@ function guide() {
     [copy.querySelector('.label').textContent, 'Who keeps this', 'dish online?',
       copy.querySelector('.intro').textContent, next.querySelector('span').textContent],
     [`Procurement / ${contract.number}`, 'Covered by', `${contract.name}.`,
-      `Contract ${contract.number} covers on-site repairs for Antennas 07 and 12. Northstar needs the manager’s approval to send a technician.`, 'Find the manager'],
+      `Fjord Mutual insures Antenna 07. Northstar Care covers repairs under contract ${contract.number}. Who can approve a technician’s visit?`, 'Find the manager'],
     [`${manager.source} / ${manager.group}`, 'Talk to', `${manager.name}.`,
-      `Ingrid can approve the repair. Email ${manager.email} and mention ${antenna.name} and contract ${contract.number}.`],
+      'Ingrid can approve the repair. Her staff record links to the contract, so you can find every antenna she covers.'],
   ];
   let current = 0;
   const choose = choices('.route', index => {
@@ -74,11 +74,12 @@ export function explore(onSelection) {
   const reset = document.querySelector('.reset');
   const files = document.querySelector('.files');
   const when = document.querySelector('#when');
-  const demo = document.querySelector('.open-demo');
+  const demoLink = document.querySelector('.open-demo');
+  const interactive = document.body.classList.contains('demo');
   const params = new URLSearchParams(location.search);
   let selected = 'antenna';
   const snapshots = dates.map((_, period) => guideAt(period));
-  if (onSelection) {
+  if (interactive) {
     const key = params.get('object');
     const period = params.get('period');
     if (key && Object.hasOwn(snapshots[0].records, key)) selected = key;
@@ -117,6 +118,13 @@ export function explore(onSelection) {
       return link;
     }
     const parts = sentence.map(part => typeof part === 'string' ? part : recordLink(part.id));
+    if (!interactive && id === 'ingrid' && query.ids.length) {
+      parts.push('. Her contract covers ');
+      query.ids.forEach((key, i) => {
+        if (i) parts.push(' and ');
+        parts.push(recordLink(key));
+      });
+    }
     line.replaceChildren(subject, ...parts, '.');
     if (keyboard) line.querySelector('button').focus({ preventScroll: true });
     reset.disabled = id === 'antenna' && period === dates.length - 1;
@@ -132,7 +140,7 @@ export function explore(onSelection) {
       });
       details[query.label] = query.ids.length ? result : 'None';
     }
-    if (onSelection) {
+    if (interactive) {
       for (const [key, value] of Object.entries(records[id].data)) {
         const label = key[0].toUpperCase() + key.slice(1);
         if (value !== name && !(label in details)) details[label] = value;
@@ -141,8 +149,8 @@ export function explore(onSelection) {
     rows(document.querySelector('.record dl'), details);
     when.setAttribute('aria-valuetext', dates[period]);
     document.querySelector('.timeline output').textContent = dates[period];
-    if (demo) demo.search = new URLSearchParams({ object: id, period });
-    onSelection?.({ id, period, records, open });
+    if (demoLink) demoLink.search = new URLSearchParams({ object: id, period });
+    onSelection({ id, period, records, open });
   }
   function showToday(id, keyboard) {
     when.value = when.max;
@@ -150,7 +158,6 @@ export function explore(onSelection) {
   }
   when.addEventListener('input', () => render(selected));
   reset.addEventListener('click', event => showToday('antenna', event.detail === 0));
-  document.querySelector('.continue')?.addEventListener('click', () => showToday('ingrid'));
 
   render(selected);
   files.hidden = false;
@@ -178,12 +185,4 @@ export function printer() {
         { duration: 560, easing: 'cubic-bezier(.23,.45,.36,1)' });
     }
   };
-}
-
-if (document.querySelector('#story')) {
-  guide();
-  explore();
-  const print = printer();
-  choices('.events', index => print(dispatches[index], index));
-  print(dispatches[0], 0, false);
 }

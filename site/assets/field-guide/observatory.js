@@ -1,4 +1,4 @@
-// Fictional snapshots. The guide and dispatches use today's relationships.
+// Fictional snapshots shared by the explorer, dispatches and simulator.
 export const dates = ['Last year', '6 months ago', 'Today'];
 
 const groups = {
@@ -43,9 +43,6 @@ export function inventory(period = dates.length - 1) {
   const antenna12 = dish('antenna12', 'Antenna 12', 'south', 'engineering');
   return { antenna, antenna12, contract, agreements, manager, olav };
 }
-
-const { antenna, contract, manager } = inventory();
-const { team, site } = antenna;
 
 // Stable IDs keep the selected object in view even when its links change.
 export function guideAt(period = dates.length - 1) {
@@ -157,16 +154,30 @@ export function repairDispatch(equipment) {
   };
 }
 
-export const dispatches = [
-  repairDispatch(antenna),
-  {
-    title: 'Contract renewed', to: manager.channel,
-    message: `${contract.name} now covers ${antenna.name} through 30 June. Send the signed copy of ${contract.number} to ${contract.manager.name} for filing.`,
-    sources: { [contract.source]: contract.number, [antenna.source]: antenna.name, [manager.source]: manager.name },
-  },
-  {
-    title: 'Inspection scheduled', to: team.channel,
-    message: `Arrange access to ${site.name} for ${team.name} on 12 May. The team will inspect ${antenna.name} before the morning shift.`,
-    sources: { [site.source]: site.name, [team.source]: team.name, [antenna.source]: antenna.name },
-  },
-];
+export function dispatchesAt(period, equipment = 'antenna') {
+  const { [equipment]: antenna, contract } = inventory(period);
+  const { team, site } = antenna;
+  const { manager } = contract;
+  return [
+    repairDispatch(antenna),
+    {
+      title: 'Contract renewed', to: manager.channel,
+      message: `${contract.name} now covers ${antenna.name} through 30 June. Send the signed copy of ${contract.number} to ${manager.name} for filing.`,
+      sources: { [contract.source]: contract.number, [antenna.source]: antenna.name, [manager.source]: manager.name },
+    },
+    {
+      title: 'Inspection scheduled', to: team.channel,
+      message: `Arrange access to ${site.name} for ${team.name} on 12 May. The team will inspect ${antenna.name} before the morning shift.`,
+      sources: { [site.source]: site.name, [team.source]: team.name, [antenna.source]: antenna.name },
+    },
+  ];
+}
+
+export const dispatches = dispatchesAt();
+
+// Renewal starts at the contract. Inspection is the second equipment example.
+export function dispatchParams(period, equipment, eventIndex) {
+  const params = new URLSearchParams({ object: eventIndex === 1 ? 'contract' : equipment, period });
+  if (eventIndex === 2) params.set('example', '1');
+  return params;
+}
