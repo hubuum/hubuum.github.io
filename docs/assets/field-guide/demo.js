@@ -219,4 +219,5 @@ $('#run').onclick = () => {
 };
 
 explore(update);
+if (new URLSearchParams(location.search).get('example') === '1') selectExample(1);
 for (const key of ['#inventory-map', '#simulation', '.simulate']) $(key).hidden = false;

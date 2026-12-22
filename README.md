@@ -11,9 +11,10 @@ versioned documentation. It shares the theme and publishing tools from
 ## Homepage and shared styling
 
 The Field guide homepage (`overrides/field-guide.html`) follows a repair
-request at a fictional observatory. Select **Find the repair contract**, then
-**Find the manager** to get from Antenna 07 to Ingrid Moen. Each illustration
-also has a direct shortcut below the scene.
+request at a fictional observatory. Select **Follow the repair request**, then
+**Find the manager** to get from Antenna 07 to Ingrid Moen. Choose **What else
+does Ingrid look after?** to follow the shared contract back to both antennas.
+Each illustration also has a direct shortcut below the scene.
 
 - **Explore inventory** pairs a sentence with its subject's record. Follow
   an underlined name or select a class to explore another object at the same
@@ -21,12 +22,25 @@ also has a direct shortcut below the scene.
   fields changed. The explorer follows contracts to show the managers for
   each antenna and the antennas covered by each manager's contracts. Select
   a result to go straight to that record. Start over returns to Antenna 07 today.
-- **Automation** prints a sample dispatch for each event. Each message uses
-  three sources and has a single recipient. The examples use today's records
-  and run locally without contacting a server or sending messages.
+- **Automation** prints a sample dispatch for the last antenna selected.
+  The date controls and record slider share the same snapshot. The simulator
+  link opens the matching event, triggering record and date. Each message uses
+  three sources and has a single recipient. No messages are sent.
+- **IT inventory** uses a subset of the [Atlas v0.0.25 example](https://hubuum.github.io/hubuum/v0.0.25/getting-started/example-dataset/).
+  Switch sites and filter production services to update the maintenance list
+  and matching API request. Keep the fields and links in `atlas.js` consistent
+  with that release when changing the sample.
+- **Schema changes** illustrates a profile and a proposed stricter Service
+  schema. Add fictional weekday hours to Beacon, recheck and start over.
+  The local check covers only the proposed `support.hours` requirement.
+- **Tools** shows the same Atlas service lookup in REST, CLI, Python and Rust.
+  The Workbench screenshots are the [frontend visual test baselines](https://github.com/hubuum/hubuum-frontend/tree/76278224db16010b60d20846dc3d98b0baf081d9/tests/e2e/__screenshots__/workspace-quality.spec.ts)
+  for a separate sample inventory. Keep the upstream license with the images.
 
 The illustrations, styles, browser interactions and sample data live in
-`docs/assets/field-guide/`. The scene transitions and printer respect
+`docs/assets/field-guide/`. The homepage loads `home.js` and `home.css`, and
+the Atlas and tools sections live in `overrides/partials/inventory.html`.
+The examples use local data. The scene transitions and printer respect
 reduced motion.
 
 ### Interactive demo
@@ -44,7 +58,8 @@ last year. The sample data lives in `docs/assets/field-guide/observatory.js`.
   from South Ridge to North Ridge before Field Ops takes over maintenance.
 - Choose **Simulate an event** for two examples per object. Edit the templates,
   recipient, subscription or simulated response. Run the simulation to print
-  a dispatch. Expand **Inspect webhook and related data** to see the event,
+  a dispatch. Add `&example=1` to an object and date URL to select the second
+  event. Expand **Inspect webhook and related data** to see the event,
   payload and relationship paths used by the integration.
 
 The simulator models a

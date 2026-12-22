@@ -46,7 +46,8 @@
   <link rel="stylesheet" href="{{ (assets ~ 'demo.css') | url }}">
   <script type="module" src="{{ (assets ~ 'demo.js') | url }}"></script>
   {% else %}
-  <script type="module" src="{{ (assets ~ 'guide.js') | url }}"></script>
+  <link rel="stylesheet" href="{{ (assets ~ 'home.css') | url }}">
+  <script type="module" src="{{ (assets ~ 'home.js') | url }}"></script>
   {% endif %}
 </head>
 <body id="top"{% if interactive %} class="demo"{% endif %}>
@@ -54,10 +55,14 @@
   <header class="mast">
     <div class="wrap">
       {{ logo() }}
-      <p class="descriptor">Open-source inventory &amp; configuration database</p>
+      {% if interactive %}<p class="descriptor">Open-source inventory database &amp; CMDB</p>{% endif %}
       <nav aria-label="Main">
         <a href="#model">Explore inventory</a>
         <a href="#automation">{{ 'Event simulator' if interactive else 'Automation' }}</a>
+        {% if not interactive %}
+        <a href="#atlas">IT inventory</a>
+        <a href="#tools">Tools</a>
+        {% endif %}
         <a href="{{ home if interactive else demo }}">{{ 'Field guide' if interactive else 'Demo' }}</a>
         <a href="{{ 'get-started/' | url }}">Docs</a>
       </nav>
@@ -69,6 +74,11 @@
         <nav aria-label="Mobile">
           <a href="#model">Explore inventory</a>
           <a href="#automation">{{ 'Event simulator' if interactive else 'Automation' }}</a>
+          {% if not interactive %}
+          <a href="#atlas">IT inventory</a>
+          <a href="#schema">Schema changes</a>
+          <a href="#tools">Tools</a>
+          {% endif %}
           <a href="{{ home if interactive else demo }}">{{ 'Field guide' if interactive else 'Interactive demo' }}</a>
           <a href="{{ 'get-started/' | url }}">Documentation</a>
           <a href="{{ guide }}getting-started/first-server/">Run Hubuum {{ external() }}</a>
@@ -98,12 +108,15 @@
         </div>
         <div class="wrap">
           <div class="story-copy" aria-live="polite" aria-atomic="true">
-            <p class="label">Equipment register / 07</p>
+            <p class="label">Open-source inventory database &amp; CMDB</p>
             <h1><span>Who keeps this</span> <em>dish online?</em></h1>
-            <p class="intro">Antenna 07 needs a repair. Hubuum links the observatory’s equipment to the contracts and people behind it.</p>
+            <p class="intro">Antenna 07 needs a repair. Hubuum connects records from your equipment register and staff directory to the contracts you manage here.</p>
           </div>
-          <button class="button next" type="button" hidden><span>Find the repair contract</span> {{ arrow() }}</button>
-          <a class="button continue" href="#explore" hidden>Explore her connections {{ arrow() }}</a>
+          <div class="story-actions">
+            <button class="button next" type="button" hidden><span>Follow the repair request</span> {{ arrow() }}</button>
+            <a class="button continue" href="#explore" hidden>What else does Ingrid look after? {{ arrow() }}</a>
+            <a class="text-link" href="{{ demo }}">Explore the demo</a>
+          </div>
           <noscript>
             <p>Northstar Care covers on-site repairs. Ingrid Moen manages the agreement.</p>
             <a class="button" href="#explore">Explore the records {{ arrow() }}</a>
@@ -146,7 +159,10 @@
           </div>
           {% endif %}
           <p class="sentence" aria-live="polite" aria-atomic="true"><em>Antenna 07</em> is maintained by Field Ops at North Ridge, with cover from Northstar Care and Fjord Mutual.</p>
-          <p class="hint" hidden>{% if interactive %}Select an object to see its links. Dashed lines show the next link through a contract.{% else %}Follow an underlined name or move back in time.{% endif %}</p>
+          <p class="hint" hidden>{% if interactive %}Select an object to see its links. Dashed lines show the next link through a contract.{% else %}Follow a name or move back in time to change the dispatch below.{% endif %}</p>
+          {% if not interactive %}
+          <button class="text-link reverse" type="button" hidden><span>Which antennas does Ingrid cover?</span> {{ arrow() }}</button>
+          {% endif %}
         </div>
         <div id="history">
           <div class="files" role="group" aria-label="Select a class" hidden></div>
@@ -174,8 +190,8 @@
         </div>
         {% if not interactive %}
         <div class="model-note">
-          <p>Query <strong>many-to-many relationships</strong> in either direction. Find an antenna’s contract managers or all the antennas they cover in a single query.</p>
-          <p>Define your own <strong>classes</strong> and link <strong>objects</strong> across systems. Each class can use JSON Schema or free-form JSON.</p>
+          <p class="relationship">Follow the repair contract from the antenna to its manager, or start with the manager and find every antenna it covers.</p>
+          <p>Keep your existing systems in charge of their records. Import the fields you need, then define your own classes and relationships in Hubuum.</p>
           <div class="model-links">
             <a class="text-link open-demo" href="{{ demo }}">Explore in the demo {{ arrow() }}</a>
             <a class="text-link" href="{{ 'observatory/' | url }}">About the data model {{ arrow() }}</a>
@@ -191,21 +207,31 @@
         {% include "partials/event-simulator.html" %}
         {% else %}
         <div class="copy">
-          <p class="label">Event automation</p>
-          <h2>A record changes. <em>Who needs to know?</em></h2>
-          <p>A Hubuum webhook tells your integration what changed. A template pulls in details from related records so the right team knows what to do next.</p>
+          <p class="label">Event automation / <span id="dispatch-asset">Antenna 07</span></p>
+          <h2><span id="dispatch-title">Same repair.</span> <em>Who gets the call?</em></h2>
+          <p id="dispatch-context">Six months ago, Engineering maintained Antenna 07. Today it’s Field Ops. Compare the dispatches to see who approves the work.</p>
+          <div class="switch dates" role="group" aria-label="Dispatch date" hidden>
+            <button type="button">Last year</button>
+            <button type="button">6 months ago</button>
+            <button type="button">Today</button>
+          </div>
           <div class="events" role="group" aria-label="Try an example event" hidden>
             {% for event in ['A repair is requested', 'A contract is renewed', 'An inspection is scheduled'] %}
               <button type="button" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span>0{{ loop.index }}</span>{{ event }} {{ arrow() }}</button>
             {% endfor %}
           </div>
+          <details class="mechanism">
+            <summary>How does a change become a message?</summary>
+            <p>A Hubuum webhook tells your integration what changed. The integration requests related records and fills in a message template. Here you can try the same event with three sample snapshots.</p>
+            <a class="text-link simulate-link" href="{{ demo }}#automation">Simulate the webhook {{ arrow() }}</a>
+          </details>
         </div>
         {% endif %}
         <div class="printer">
           <div class="slot" aria-hidden="true"></div>
           <div class="feed">
             <div class="dispatch" aria-live="polite" aria-atomic="true">
-              <div class="ticket"><span>Field dispatch</span><span class="serial">№ 001</span></div>
+              <div class="ticket"><span>Field dispatch</span>{% if not interactive %}<span id="dispatch-date">Today</span>{% endif %}<span class="serial">№ 001</span></div>
               <p class="recipient">To #field-ops</p>
               <h3>Repair requested</h3>
               <p class="message">Ask Ingrid Moen at ingrid@example.org to approve an on-site repair for Antenna 07 under contract NC-814.</p>
@@ -229,6 +255,7 @@
     </section>
 
     {% if not interactive %}
+    {% include "partials/inventory.html" %}
     <section class="closing" id="connect">
       <img loading="lazy" src="{{ (assets ~ 'fjord-reflection.jpg') | url }}" width="1774" height="887" alt="Across the fjord, a research vessel passes the observatory.">
       <div class="wrap">

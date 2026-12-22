@@ -1,5 +1,5 @@
 ---
-title: Hubuum — Open-source inventory and configuration database
+title: Hubuum — Open-source inventory database and CMDB
 template: field-guide.html
 ---
 
