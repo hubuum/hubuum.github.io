@@ -1,0 +1,149 @@
+{% set atlas = guide ~ 'getting-started/example-dataset/' %}
+{% set frontend = 'https://hubuum.github.io/hubuum-frontend/v0.0.26/' %}
+<section id="atlas" class="chapter" aria-labelledby="atlas-title">
+  <div class="wrap split">
+    <div class="copy">
+      <p class="label">IT inventory / Atlas</p>
+      <h2 id="atlas-title">A planned outage. <em>Who needs notice?</em></h2>
+      <p>Facilities will cut power for maintenance. Combine its site directory with your server inventory and the services you track in Hubuum to find the teams to call.</p>
+      <a class="text-link" href="{{ atlas }}#load-through-the-api">Load the Atlas inventory {{ external() }}</a>
+    </div>
+    <div class="sheet">
+      <div class="folio">Maintenance list <span>Atlas / 01</span></div>
+      <div class="site-controls" hidden>
+        <div class="switch sites" role="group" aria-label="Maintenance site">
+          <button type="button">Oslo</button>
+          <button type="button">Bergen</button>
+        </div>
+        <label><input type="checkbox" id="production"> Production only</label>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <h3 id="teams">Oslo · 2 teams</h3>
+        <table class="paths">
+          <thead><tr><th scope="col">Server</th><th scope="col">Service</th><th scope="col">Owner</th></tr></thead>
+          <tbody>
+            <tr><td>web-01</td><td>Atlas<small>Production</small></td><td>Platform</td></tr>
+            <tr><td>worker-01</td><td>Beacon<small>Staging</small></td><td>Operations</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <details class="lookup">
+        <summary>Show the service query</summary>
+        <p>Find services within two links of this site. In Atlas the links go through servers. Set <code>HUBUUM_URL</code> to your server origin and <code>HUBUUM_TOKEN</code> to a token with read access.</p>
+        <pre><code id="service-query">GET /api/v1/classes/by-name/Service/objects?related.site.class.name=Location&amp;related.site.object.name=Oslo&amp;related.site.depth__lte=2</code></pre>
+        <div class="query-actions">
+          <a class="text-link" href="{{ guide }}querying/#filtering-class-objects-by-related-targets">Relationship filters {{ external() }}</a>
+          <button class="copy-code" type="button" hidden>Copy</button>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="schema" class="chapter" aria-labelledby="schema-title">
+  <div class="wrap split">
+    <div class="copy">
+      <p class="label">Schema changes / Atlas</p>
+      <h2 id="schema-title">Can we require <em>support hours?</em></h2>
+      <p>Start with free-form JSON or set rules for each class. Hubuum can suggest a JSON Schema from a sample, then check a proposed rule against every record before you enforce it.</p>
+      <p>In the Atlas inventory, support hours are optional. Try making them mandatory for every service.</p>
+      <div class="model-links">
+        <a class="text-link" href="{{ guide }}schema_profiling/">Schema profiling {{ external() }}</a>
+        <a class="text-link" href="{{ guide }}schema_evolution/">Impact analysis {{ external() }}</a>
+      </div>
+    </div>
+    <div class="sheet rule-sheet">
+      <div class="folio">Service records <span>Atlas / 02</span></div>
+      <h3>Support hours</h3>
+      <dl class="service-fields">
+        <div><dt>Atlas</dt><dd>24/7</dd></div>
+        <div><dt>Beacon</dt><dd id="beacon-hours">Missing</dd></div>
+      </dl>
+      <div class="finding" aria-live="polite" aria-atomic="true">
+        <strong id="finding-title">Profile · 1 of 2 records has hours</strong>
+        <p id="finding-detail">Hubuum found <code>support.hours</code> on Atlas alone. It suggests keeping support optional.</p>
+      </div>
+      <button class="button check-rule" type="button" hidden><span>Require hours and check</span> {{ arrow() }}</button>
+      <details class="lookup">
+        <summary>Inspect the proposed rule</summary>
+        <p>These JSON Schema constraints would apply alongside the existing Service rules. Every service would need a support object with an hours field.</p>
+        <pre><code>{
+  "required": ["support"],
+  "properties": {
+    "support": {
+      "type": "object",
+      "required": ["hours"],
+      "properties": {
+        "hours": { "type": "string" }
+      }
+    }
+  }
+}</code></pre>
+      </details>
+      <small>Simulation only. Your inventory stays unchanged.</small>
+    </div>
+  </div>
+</section>
+
+<section id="tools" class="chapter" aria-labelledby="tools-title">
+  <div class="wrap">
+    <div class="split">
+      <div class="copy">
+        <p class="label">API &amp; clients</p>
+        <h2 id="tools-title">One inventory. <em>Choose your tools.</em></h2>
+        <p>Who owns Atlas? Read the same service record from a terminal, an application or your browser. Its <code>owner</code> field gives you the answer.</p>
+        <a class="text-link" href="{{ atlas }}">Get the sample data {{ external() }}</a>
+      </div>
+      <div class="examples">
+        <div class="files clients" role="group" aria-label="Choose an interface" hidden>
+          {% for name in ['REST', 'CLI', 'Python', 'Rust'] %}
+          <button type="button">{{ name }}</button>
+          {% endfor %}
+        </div>
+        <div class="console">
+          <div class="folio">Service / Atlas <button type="button" class="copy-code" hidden>Copy</button></div>
+          <div aria-live="polite">
+            <div class="snippet">
+              <pre><code>curl --fail --silent --show-error \
+  -H "Authorization: Bearer $HUBUUM_TOKEN" \
+  "$HUBUUM_URL/api/v1/classes/by-name/Service/objects/by-name/Atlas"</code></pre>
+              <a class="text-link" href="{{ guide }}getting-started/first-requests/">REST requests {{ external() }}</a>
+            </div>
+            <div class="snippet" hidden>
+              <pre><code>hubuum-cli object show --class Service --name Atlas --path '$.owner'</code></pre>
+              <a class="text-link" href="https://hubuum.github.io/hubuum-cli/v0.0.24/object-workflows/">CLI object commands {{ external() }}</a>
+            </div>
+            <div class="snippet" hidden>
+              <pre><code>services = client.classes.by_name("Service")
+atlas = services.objects.get("Atlas")
+print(atlas.data["owner"])</code></pre>
+              <a class="text-link" href="https://hubuum.github.io/hubuum-client-python/v0.0.16/client/">Python client setup {{ external() }}</a>
+            </div>
+            <div class="snippet" hidden>
+              <pre><code>let atlas = client.class_by_name("Service")
+    .objects().by_name("Atlas").get()?;
+println!("{}", atlas.data["owner"]);</code></pre>
+              <a class="text-link" href="https://hubuum.github.io/hubuum-client-rust/v0.22.0/client-setup/">Rust blocking client setup {{ external() }}</a>
+            </div>
+          </div>
+          <p class="answer">Owner <strong>Platform</strong></p>
+        </div>
+        <small>Examples assume an authenticated session with read access to Atlas.</small>
+      </div>
+    </div>
+    <figure class="frontend">
+      <figcaption>
+        <span>Browse classes, edit records and follow relationships in the web frontend.</span>
+        <a class="text-link" href="{{ frontend }}user-guide/">Web frontend guide {{ external() }}</a>
+      </figcaption>
+      {% for mode in ['light', 'dark'] %}
+      {% set capture = assets ~ 'frontend/classes-' ~ mode %}
+      <picture class="screen-{{ mode }}">
+        <source media="(max-width: 760px)" srcset="{{ (capture ~ '-mobile.png') | url }}">
+        <img loading="lazy" src="{{ (capture ~ '-desktop.png') | url }}" width="1440" height="1000"
+             alt="Hubuum Workbench showing the Devices and Services classes in the Infrastructure collection.">
+      </picture>
+      {% endfor %}
+    </figure>
+  </div>
+</section>

@@ -1,6 +1,6 @@
 [project]
 site_name = "Hubuum"
-site_description = "Hubuum is an open-source inventory and configuration management database (CMDB). Define your own records, connect them and explore their history."
+site_description = "Hubuum is an open-source inventory database and CMDB. Connect records from your existing systems, track changes and query relationships through one API."
 site_url = "https://hubuum.github.io/"
 repo_url = "https://github.com/hubuum/hubuum.github.io"
 repo_name = "hubuum/hubuum.github.io"
