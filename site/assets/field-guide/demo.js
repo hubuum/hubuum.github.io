@@ -1,5 +1,6 @@
-import { explore, printer } from './guide.js';
-import { dates } from './observatory.js';
+import './inventory.js';
+import { explore, guide, printer } from './guide.js';
+import { dates, dispatchesAt, dispatchParams } from './observatory.js';
 import { defaultMessage, examplesFor, exampleEvent, pathsFrom, simulate, variables } from './events.js';
 
 const $ = selector => document.querySelector(selector);
@@ -173,12 +174,38 @@ function render(animate = false) {
   }, null, 2);
 }
 
+function showDispatches({ records, id, period }) {
+  const panel = $('#dispatches');
+  panel.hidden = records[id].kind !== 'Equipment';
+  if (panel.hidden) return;
+
+  const rows = dispatchesAt(period, id).map(({ title, to, message }, index) => {
+    const row = document.createElement('p');
+    const link = document.createElement('a');
+    const params = dispatchParams(period, id, index);
+    link.href = '?' + params + '#automation';
+    link.textContent = title + ' → ' + to;
+    // A fragment-only navigation keeps any changes made since the page loaded.
+    if (link.search === location.search) {
+      link.onclick = event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        view.open(params.get('object'), period);
+        selectExample(Number(params.get('example') ?? 0));
+      };
+    }
+    row.append(link, ' ', message);
+    return row;
+  });
+  panel.querySelector('div').replaceChildren(...rows);
+}
+
 function update(next) {
   const changedObject = !view || view.id !== next.id;
   if (changedObject) search.value = '';
   view = next;
   const { records, id, period } = view;
   drawMap();
+  showDispatches(view);
   const names = Object.keys(records).map(key => [key, records[key].name]);
   options($('#origin'), names, id);
   options($('#period'), dates.map((date, i) => [String(i), date]), String(period));
@@ -219,5 +246,6 @@ $('#run').onclick = () => {
 };
 
 explore(update);
+guide((id, period) => view.open(id, period));
 if (new URLSearchParams(location.search).get('example') === '1') selectExample(1);
 for (const key of ['#inventory-map', '#simulation', '.simulate']) $(key).hidden = false;
