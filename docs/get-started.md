@@ -7,10 +7,10 @@ anchor: choose-your-starting-point
 plate: observatory-rim
 ---
 
-Antenna 07 needs a repair. Who can approve it? [Follow the observatory example](observatory.md)
-to find the right contract and its manager, then see what the maintenance team receives.
-You can [explore the inventory in your browser](demo.md?object=antenna&period=2)
-or [load the same records into a test server](observatory.md#load-the-example).
+[Run your first Hubuum server](https://hubuum.github.io/hubuum/v0.0.25/getting-started/first-server/)
+or [explore a sample inventory in your browser](demo.md). The
+[observatory guide](observatory.md) shows how to model equipment, contracts
+and people, [load the records](observatory.md#load-the-example) and query their relationships.
 
 ## Choose a guide
 

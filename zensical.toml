@@ -9,7 +9,7 @@ docs_dir = "docs"
 # This site publishes the canonical file. Use its local copy for previews too.
 extra_css = ["assets/stylesheets/hubuum.css", "assets/field-guide/docs.css"]
 nav = [
-  { "Field guide" = "index.md" },
+  { "Home" = "index.md" },
   { "Interactive demo" = "demo.md" },
   { "Get started" = "get-started.md" },
   { "Observatory example" = "observatory.md" },

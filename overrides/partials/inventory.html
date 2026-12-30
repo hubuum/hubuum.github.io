@@ -1,5 +1,4 @@
 {% set atlas = guide ~ 'getting-started/example-dataset/' %}
-{% set frontend = 'https://hubuum.github.io/hubuum-frontend/v0.0.26/' %}
 <section id="atlas" class="chapter" aria-labelledby="atlas-title">
   <div class="wrap split">
     <div class="copy">
@@ -131,19 +130,5 @@ println!("{}", atlas.data["owner"]);</code></pre>
         <small>Examples assume an authenticated session with read access to Atlas.</small>
       </div>
     </div>
-    <figure class="frontend">
-      <figcaption>
-        <span>Browse classes, edit records and follow relationships in the web frontend.</span>
-        <a class="text-link" href="{{ frontend }}user-guide/">Web frontend guide {{ external() }}</a>
-      </figcaption>
-      {% for mode in ['light', 'dark'] %}
-      {% set capture = assets ~ 'frontend/classes-' ~ mode %}
-      <picture class="screen-{{ mode }}">
-        <source media="(max-width: 760px)" srcset="{{ (capture ~ '-mobile.png') | url }}">
-        <img loading="lazy" src="{{ (capture ~ '-desktop.png') | url }}" width="1440" height="1000"
-             alt="Hubuum Workbench showing the Devices and Services classes in the Infrastructure collection.">
-      </picture>
-      {% endfor %}
-    </figure>
   </div>
 </section>

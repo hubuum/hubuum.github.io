@@ -1,10 +1,11 @@
 ---
-title: Explore the observatory — Hubuum interactive demo
+title: Interactive demo — Hubuum
 template: field-guide.html
 interactive: true
 ---
 
-Explore the observatory’s equipment, contracts, people, groups and sites.
-Follow relationships through time and simulate a webhook with a local message template.
+Explore the observatory inventory, follow a repair through its contract
+and simulate a webhook. Use the Atlas IT inventory to plan maintenance,
+test a schema change and query services with the API or clients.
 
 [Return to Hubuum](index.md).
