@@ -1,10 +1,37 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { maintenance, supportCheck } from '../docs/assets/field-guide/atlas.js';
 import { dates, dispatchesAt, dispatchParams, guideAt, inventory } from '../docs/assets/field-guide/observatory.js';
 import { examplesFor } from '../docs/assets/field-guide/events.js';
 
-test('every printed event and simulator destination follow the selected snapshot', () => {
+const home = readFileSync(new URL('../overrides/partials/home.html', import.meta.url), 'utf8');
+
+test('both homepage choices lead through an antenna contract to its current manager', () => {
+  const { records } = guideAt();
+  const choices = [...home.matchAll(/name="coverage" value="(\w+)"/g)].map(match => match[1]);
+  assert.deepEqual(choices, records.antenna.links.filter(id => records[id].kind === 'Contract'));
+  for (const id of choices) {
+    const contract = records[id];
+    const manager = contract.links.find(key => records[key].kind === 'Person');
+    assert.equal(contract.fields['Managed by'], records[manager].name);
+    assert.ok(records[manager].query.ids.includes('antenna'));
+    assert.equal(contract.data.coverage, contract.fields.Coverage);
+  }
+});
+
+test('the static homepage, API example and demo link agree before JavaScript runs', () => {
+  const id = home.match(/name="coverage" value="(\w+)" checked/)[1];
+  const { name, fields, data } = guideAt().records[id];
+  assert.ok(home.includes('?object=' + id + '#model'));
+  assert.ok(home.includes('id="contract">' + name + '<'));
+  assert.ok(home.includes('id="manager">' + fields['Managed by'] + '<'));
+  const request = home.match(/<pre><code>(.*?)<\/code><\/pre>/)[1].replace(/<[^>]*>/g, '');
+  assert.equal(request, 'GET /api/v1/classes/by-name/Contract/objects/by-name/' + encodeURIComponent(name));
+  assert.deepEqual(JSON.parse(home.match(/id="contract-data">([^<]+)/)[1]), data);
+});
+
+test('every example dispatch and simulator destination follow the selected snapshot', () => {
   for (const [period] of dates.entries()) {
     const { records } = guideAt(period);
     for (const id of ['antenna', 'antenna12']) {

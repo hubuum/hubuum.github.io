@@ -1,16 +1,5 @@
 import { dates, guideAt, inventory } from './observatory.js';
 
-const menu = document.querySelector('.menu');
-document.addEventListener('click', event => {
-  if (!menu.contains(event.target) || event.target.closest('a')) menu.open = false;
-});
-menu.addEventListener('keydown', event => {
-  if (event.key === 'Escape') {
-    menu.open = false;
-    menu.querySelector('summary').focus();
-  }
-});
-
 export function choices(selector, select) {
   const group = document.querySelector(selector);
   const buttons = [...group.querySelectorAll('button')];
@@ -23,7 +12,9 @@ export function choices(selector, select) {
   return choose;
 }
 
-export function guide() {
+export function guide(openRecord) {
+  const dialog = document.querySelector('#story');
+  const tour = document.querySelector('.tour');
   const { contract, manager } = inventory();
   const copy = document.querySelector('.story-copy');
   const next = document.querySelector('.next');
@@ -43,7 +34,7 @@ export function guide() {
     current = index;
     const [label, title, emphasis, text, action] = plates[index];
     copy.querySelector('.label').textContent = label;
-    copy.querySelector('h1 span').textContent = title;
+    copy.querySelector('h2 span').textContent = title;
     copy.querySelector('em').textContent = emphasis;
     copy.querySelector('.intro').textContent = text;
     if (action) next.querySelector('span').textContent = action;
@@ -53,6 +44,16 @@ export function guide() {
     if (transferFocus) more.focus({ preventScroll: true });
     images.forEach((image, i) => image.setAttribute('aria-hidden', String(i !== index)));
   });
+  tour.hidden = false;
+  tour.onclick = () => {
+    choose(0);
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  };
+  more.onclick = () => {
+    dialog.close();
+    openRecord(manager.id, dates.length - 1);
+  };
   next.hidden = false;
   next.addEventListener('click', () => choose(current + 1));
 }
@@ -74,17 +75,12 @@ export function explore(onSelection) {
   const reset = document.querySelector('.reset');
   const files = document.querySelector('.files');
   const when = document.querySelector('#when');
-  const demoLink = document.querySelector('.open-demo');
-  const interactive = document.body.classList.contains('demo');
   const params = new URLSearchParams(location.search);
-  let selected = 'antenna';
   const snapshots = dates.map((_, period) => guideAt(period));
-  if (interactive) {
-    const key = params.get('object');
-    const period = params.get('period');
-    if (key && Object.hasOwn(snapshots[0].records, key)) selected = key;
-    if (period && dates.some((_, index) => String(index) === period)) when.value = period;
-  }
+  const key = params.get('object');
+  let selected = key && Object.hasOwn(snapshots[0].records, key) ? key : 'antenna';
+  const period = params.get('period');
+  if (dates.some((_, index) => String(index) === period)) when.value = period;
   const tabs = snapshots[0].shortcuts.map((key, index) => {
     const tab = document.createElement('button');
     tab.type = 'button';
@@ -118,13 +114,6 @@ export function explore(onSelection) {
       return link;
     }
     const parts = sentence.map(part => typeof part === 'string' ? part : recordLink(part.id));
-    if (!interactive && id === 'ingrid' && query.ids.length) {
-      parts.push('. Her contract covers ');
-      query.ids.forEach((key, i) => {
-        if (i) parts.push(' and ');
-        parts.push(recordLink(key));
-      });
-    }
     line.replaceChildren(subject, ...parts, '.');
     if (keyboard) line.querySelector('button').focus({ preventScroll: true });
     reset.disabled = id === 'antenna' && period === dates.length - 1;
@@ -140,16 +129,13 @@ export function explore(onSelection) {
       });
       details[query.label] = query.ids.length ? result : 'None';
     }
-    if (interactive) {
-      for (const [key, value] of Object.entries(records[id].data)) {
-        const label = key[0].toUpperCase() + key.slice(1);
-        if (value !== name && !(label in details)) details[label] = value;
-      }
+    for (const [key, value] of Object.entries(records[id].data)) {
+      const label = key[0].toUpperCase() + key.slice(1);
+      if (value !== name && !(label in details)) details[label] = value;
     }
     rows(document.querySelector('.record dl'), details);
     when.setAttribute('aria-valuetext', dates[period]);
     document.querySelector('.timeline output').textContent = dates[period];
-    if (demoLink) demoLink.search = new URLSearchParams({ object: id, period });
     onSelection({ id, period, records, open });
   }
   function showToday(id, keyboard) {

@@ -9,4 +9,4 @@ and explore how they change over time. Keep records in Hubuum alongside
 reference data from your other systems. Choose JSON Schema validation
 or free-form JSON for each class.
 
-[Get started](get-started.md) or [join the community](community.md).
+[Get started](get-started.md), [explore the demo](demo.md) or [join the community](community.md).

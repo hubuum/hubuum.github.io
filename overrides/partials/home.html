@@ -1,0 +1,104 @@
+<section class="panorama" id="story" aria-labelledby="home-title">
+  <div class="art">
+    <img src="{{ (assets ~ 'observatory-rim.jpg') | url }}" width="1774" height="887" fetchpriority="high"
+         alt="A radio telescope on a ridge above the fjord.">
+  </div>
+  <div class="wrap">
+    <div class="story-copy">
+      <h1 id="home-title">Your inventory. <em>Your model.</em></h1>
+      <p class="intro">Hubuum is an open-source CMDB that connects records across your existing systems. Define your own data model, track changes and query relationships through one&nbsp;API.</p>
+    </div>
+    <div class="actions">
+      <a class="button" href="{{ guide }}getting-started/first-server/">Run Hubuum {{ external() }}</a>
+      <a class="text-link open-demo" href="{{ demo }}">Explore the demo {{ arrow() }}</a>
+    </div>
+  </div>
+</section>
+
+<section id="model" class="chapter" aria-labelledby="model-title">
+  <div class="wrap split" id="explore">
+    <div class="copy">
+      <p class="label">How it works</p>
+      <h2 id="model-title">Link records <em>across systems.</em></h2>
+      <p>Import equipment and staff records from the systems you already use. Link them to the contracts you manage in Hubuum.</p>
+      <fieldset hidden>
+        <legend>Who should you contact about Antenna 07?</legend>
+        <label><input type="radio" name="coverage" value="contract" checked><span>Repairs</span></label>
+        <label><input type="radio" name="coverage" value="insurance"><span>Insurance</span></label>
+      </fieldset>
+      <noscript><p>Follow Antenna 07’s repair contract to find the person who can approve the work.</p></noscript>
+    </div>
+    <div class="connection">
+      <ol aria-label="Connected records" aria-live="polite" aria-atomic="true">
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5a11 11 0 0 0 16 16L3 5ZM11 13l7-7m-4 1 4-1-1 4M8 18l-2 4h9l-2-3"/></svg>
+          <span>Equipment register</span>
+          <strong>Antenna 07</strong>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h10l4 4v16H5ZM14 2v5h5M8 11h8m-8 4h6m-6 4 3-2 2 1 3-2"/></svg>
+          <span>Hubuum &middot; <span id="coverage">On-site repairs</span></span>
+          <strong id="contract">Northstar Care</strong>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 8 0 0 1 16 0"/></svg>
+          <span>Staff directory &middot; Contract manager</span>
+          <strong id="manager">Ingrid Moen</strong>
+        </li>
+      </ol>
+      <a class="text-link" href="{{ demo }}?object=contract#model">View in the demo {{ arrow() }}</a>
+    </div>
+  </div>
+</section>
+
+<section id="tools" class="chapter" aria-labelledby="tools-title">
+  <div class="wrap">
+    <div class="product-intro">
+      <div>
+        <p class="label">Web interface &amp; API</p>
+        <h2 id="tools-title">Browse and edit <em>your records.</em></h2>
+      </div>
+      <p>Group records into classes such as Equipment, Contract and Person. Each class can accept free-form JSON or enforce a JSON Schema. Open a class to see how it connects to the others.</p>
+    </div>
+    <figure class="frontend">
+      {% for mode in ['light', 'dark'] %}
+      {% set capture = assets ~ 'frontend/classes-' ~ mode %}
+      <picture class="screen-{{ mode }}">
+        <source media="(max-width: 760px)" srcset="{{ (capture ~ '-mobile.png') | url }}" width="585" height="1122">
+        <img loading="lazy" src="{{ (capture ~ '-desktop.png') | url }}" width="1920" height="603"
+             alt="In Hubuum Workbench, the Contract class connects to Equipment, Group and Person.">
+      </picture>
+      {% endfor %}
+      <figcaption>Hubuum Workbench <a class="text-link" href="https://hubuum.github.io/hubuum-frontend/v0.0.26/user-guide/">Web interface guide {{ external() }}</a></figcaption>
+    </figure>
+    <div class="api split">
+      <div>
+        <h3>Query the same records.</h3>
+        <p>Look up a contract by name with the REST API, or follow its links to find every asset it covers.</p>
+        <a class="text-link" href="{{ demo }}#tools">See CLI, Python and Rust examples {{ arrow() }}</a>
+      </div>
+      <div class="request">
+        <pre><code><b>GET</b> /api/v1/classes/<wbr>by-name/Contract/<wbr>objects/<wbr>by-name/<wbr><span id="object-name">Northstar%20Care</span></code></pre>
+        <p>Contract data</p>
+        <pre><code id="contract-data">{
+  "status": "Active",
+  "number": "NC-814",
+  "coverage": "On-site repairs"
+}</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="closing" id="connect" aria-labelledby="start-title">
+  <img loading="lazy" src="{{ (assets ~ 'fjord-reflection.jpg') | url }}" width="1774" height="887" alt="">
+  <div class="wrap">
+    <h2 id="start-title">Get <em>started.</em></h2>
+    <p>Run Hubuum on your own infrastructure with PostgreSQL or try a sample inventory in your browser.</p>
+    <div class="actions">
+      <a class="button" href="{{ guide }}getting-started/first-server/">Run Hubuum {{ external() }}</a>
+      <a class="text-link" href="{{ demo }}">Explore the demo {{ arrow() }}</a>
+      <a class="text-link" href="{{ 'get-started/' | url }}">Read the docs {{ arrow() }}</a>
+    </div>
+  </div>
+</section>
